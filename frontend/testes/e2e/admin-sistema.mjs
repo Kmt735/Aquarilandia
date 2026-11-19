@@ -1,6 +1,5 @@
 import { test as base, expect } from './sistema.mjs'
 import { randomBytes } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { fileURLToPath } from 'node:url'
@@ -8,9 +7,6 @@ const executar = promisify(execFile)
 
 export const test = base.extend({
   contas: [async ({ sistema }, use) => {
-    for (const arquivo of ['15_orcamentos.sql','21_vendas_idempotencia.sql','22_pagamentos_estorno.sql','30_estoque.sql','31_estoque_vendas.sql','32_produto_imagem.sql','33_estoque_consultas.sql']) {
-      await sistema.cliente.query(await readFile(new URL(`../../../backend/db/init/${arquivo}`, import.meta.url), 'utf8'))
-    }
     const senha = randomBytes(20).toString('base64url')
     const email = 'admin.demo@fixture.invalid', clienteEmail = 'cliente.demo@fixture.invalid'
     const cwd = fileURLToPath(new URL('../../../backend', import.meta.url))

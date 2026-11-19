@@ -33,7 +33,7 @@ test('admin real restaura abas, cadastra dois peixes e produto, movimenta estoqu
   expect(Boolean(cookie)).toBe(true);expect(cookie.httpOnly).toBe(true);expect(cookie.sameSite).toBe('Lax')
   await page.goto('/admin/pedidos');await expect(page.getByText('Nenhum pedido encontrado',{exact:true})).toBeVisible()
   await page.reload();await expect(page.getByText('Nenhum pedido encontrado',{exact:true})).toBeVisible()
-  await page.goto('/admin/produtos');await page.reload();await expect(page.getByRole('heading',{name:'Peixes e produtos'})).toBeVisible()
+  await page.goto('/admin/produtos');await page.reload();await expect(page.getByRole('heading',{name:'Produtos'})).toBeVisible()
   const produtos=[]
   for(const dados of [{nome:'AAA Demo Aurora',preco:'19,90'},{nome:'AAA Demo Coral',preco:'24,50'},{nome:'AAA Demo Acessório',preco:'12,35',peixe:false}]){
     const p=await cadastrar(page,sistema,dados);produtos.push(p)
@@ -85,7 +85,7 @@ test('cliente e storage forjado não autorizam admin; mudança/revogação do pa
   await page.reload();await expect(page.getByText('Esta conta não tem permissão de administrador.',{exact:true})).toBeVisible()
   expect((await page.request.get('/api/vendas')).status()).toBe(403)
   await sistema.cliente.query("UPDATE clientes SET papel='admin' WHERE email=$1",[contas.email])
-  await page.reload();await expect(page.getByRole('heading',{name:'Peixes e produtos'})).toBeVisible()
+  await page.reload();await expect(page.getByRole('heading',{name:'Produtos'})).toBeVisible()
   await sistema.cliente.query('DELETE FROM sessoes WHERE cliente_id=(SELECT id FROM clientes WHERE email=$1)',[contas.email])
   await page.reload();await expect(page).toHaveURL(/\/entrar\?voltar=/)
 })

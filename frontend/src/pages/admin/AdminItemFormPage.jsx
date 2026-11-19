@@ -1,3 +1,5 @@
+import LogisticaProduto from '../../components/organisms/LogisticaProduto'
+import FotoProduto from '../../components/organisms/FotoProduto'
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -211,6 +213,7 @@ function FormularioItem({ item, categorias }) {
           </Button>
         </div>
       </form>
+      {editando ? <><FotoProduto produtoId={item.id} imagemInicial={item.imagemUrl} /><LogisticaProduto produtoId={item.id} /></> : <p className="mt-4 text-pequeno text-text-muted">Após cadastrar o produto, abra a edição para enviar a foto e informar embalagem e condições de envio.</p>}
     </div>
   )
 }
