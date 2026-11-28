@@ -17,8 +17,13 @@ async function cadastrar(page,sistema,{nome,preco,peixe=true}) {
   await expect(page.getByText(nome,{exact:true})).toBeVisible()
   return produto
 }
-async function abastecer(page,nome,qtd=7){
+async function abrirEntrada(page,nome){
+  await page.goto('/admin/estoque')
+  await page.getByLabel('Buscar produto').fill(nome)
   await page.getByRole('button',{name:`Dar entrada no estoque: ${nome}`,exact:true}).click()
+}
+async function abastecer(page,nome,qtd=7){
+  await abrirEntrada(page,nome)
   await expect(page.getByRole('dialog').getByText('Saldo atual:',{exact:false})).toBeVisible()
   await page.locator('#entrada-quantidade').fill(String(qtd));await page.locator('#entrada-motivo').fill('Entrada fictícia conferida para demonstração')
   await page.getByRole('button',{name:'Registrar entrada',exact:true}).click()
@@ -103,13 +108,13 @@ test('pedidos vazio, rede e formato inesperado são estados locais e não altera
 })
 test('resposta perdida na entrada reutiliza chave após reload, sem somar unidades duas vezes',async({page,contas,sistema})=>{
   await entrar(page,contas);const p=await cadastrar(page,sistema,{nome:'AAA Demo Repetição',preco:'10,00',peixe:false})
-  await page.getByRole('button',{name:`Dar entrada no estoque: ${p.nome}`}).click()
+  await abrirEntrada(page,p.nome)
   await page.locator('#entrada-quantidade').fill('3');await page.locator('#entrada-motivo').fill('Conferência de nova tentativa')
   let chave
   await page.route('**/api/estoque/movimentacoes',async r=>{chave=r.request().headers()['idempotency-key'];await r.fetch();await r.abort()},{times:1})
   await page.getByRole('button',{name:'Registrar entrada',exact:true}).click()
   await expect(page.getByText('Não foi possível conectar ao servidor. Tente novamente.',{exact:true})).toBeVisible()
-  await page.reload();await page.getByRole('button',{name:`Dar entrada no estoque: ${p.nome}`}).click()
+  await page.reload();await abrirEntrada(page,p.nome)
   await expect(page.locator('#entrada-quantidade')).toBeDisabled()
   const resposta=page.waitForResponse(r=>r.url().endsWith('/api/estoque/movimentacoes')&&r.request().method()==='POST')
   await page.getByRole('button',{name:'Confirmar a mesma entrada'}).click()

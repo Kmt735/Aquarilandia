@@ -95,7 +95,7 @@ async function preparar() {
     // Evoluções da main somente no banco de demo identificado, sem reset ou mudança de saldo.
     await client.query('BEGIN')
     try {
-      for (const sql of ['34_pagamentos_reconciliacao.sql','35_entrega_logistica.sql'])
+      for (const sql of ['34_pagamentos_reconciliacao.sql','35_entrega_logistica.sql','36_pagamentos_cartao.sql'])
         await client.query(await readFile(join(backend,'db/init',sql),'utf8'))
       await client.query('COMMIT')
     } catch (erro) { await client.query('ROLLBACK');throw erro }

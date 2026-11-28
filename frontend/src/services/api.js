@@ -1,9 +1,10 @@
 import { ErroApi } from './http.js'
+import { API_URL } from '../config/ambiente.js'
 
 export async function requisitarApi(caminho, { metodo = 'GET', corpo, headers = {}, signal } = {}) {
   let resposta
   try {
-    resposta = await fetch(`/api${caminho}`, {
+    resposta = await fetch(`${API_URL}${caminho}`, {
       method: metodo, credentials: 'include', cache: 'no-store',
       headers: { Accept: 'application/json', ...(corpo !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
       body: corpo === undefined ? undefined : JSON.stringify(corpo), signal: signal ?? AbortSignal.timeout(20_000),
@@ -20,7 +21,7 @@ export async function requisitarApi(caminho, { metodo = 'GET', corpo, headers = 
       if (resposta.status === 403) window.dispatchEvent(new Event('aquarilandia:revalidar-sessao'))
     }
     const mensagem = resposta.status >= 500 ? 'Não foi possível concluir a operação. Tente novamente.'
-      : resposta.status === 401 ? 'Sua sessão não foi reconhecida ou expirou. Entre novamente.'
+      : resposta.status === 401 && caminho !== '/auth/login' ? 'Sua sessão não foi reconhecida ou expirou. Entre novamente.'
         : resposta.status === 403 ? 'Operação não permitida. Confira sua permissão e a origem da página.'
           : dados?.erro ?? 'Não foi possível concluir a operação.'
     throw new ErroApi(mensagem, resposta.status >= 500 ? {} : dados?.detalhes ?? {}, resposta.status)
