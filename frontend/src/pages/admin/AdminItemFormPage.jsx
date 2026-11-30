@@ -10,7 +10,7 @@ import Skeleton from '../../components/atoms/Skeleton'
 import Textarea from '../../components/atoms/Textarea'
 import Aviso from '../../components/molecules/Aviso'
 import CampoOpcoes from '../../components/molecules/CampoOpcoes'
-import ErroCompacto from '../../components/molecules/ErroCompacto'
+import ErroAdmin from '../../components/molecules/ErroAdmin'
 import FormField from '../../components/molecules/FormField'
 import { FICHAS, montarFicha, nomeCampo, preencherFicha, regrasFicha, valoresIniciaisFicha } from '../../data/fichas-admin'
 import useConsulta from '../../hooks/useConsulta'
@@ -47,14 +47,7 @@ export default function AdminItemFormPage() {
   const erro = categorias.erro ?? item.erro
   if (erro) {
     return (
-      <ErroCompacto
-        onTentar={() => {
-          categorias.recarregar()
-          item.recarregar()
-        }}
-      >
-        {erro.message}
-      </ErroCompacto>
+      <ErroAdmin erro={erro} recarregar={() => { categorias.recarregar(); item.recarregar() }} />
     )
   }
   if (item.dados && item.dados.ativo === false) {
@@ -212,6 +205,8 @@ function FormularioItem({ item, categorias }) {
           <Input type="file" accept="image/jpeg,image/png,image/webp" disabled={enviando}
             onChange={(e) => setArquivoFoto(e.target.files?.[0] ?? null)} />
         </FormField>}
+
+        <p className="text-pequeno text-text-muted">O estoque começa em zero. Após cadastrar, registre uma entrada na aba Estoque. A foto é opcional.</p>
 
         {fichaCampos.length > 0 && (
           <fieldset className="mt-6 border-t border-border pt-6">

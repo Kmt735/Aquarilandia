@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import Button from '../../components/atoms/Button'
+import Input from '../../components/atoms/Input'
 import Preco from '../../components/atoms/Preco'
 import StatusPedidoBadge from '../../components/atoms/StatusPedidoBadge'
 import CampoOpcoes from '../../components/molecules/CampoOpcoes'
@@ -14,15 +15,16 @@ import { ROTAS } from '../../utils/rotas'
 import { STATUS_PEDIDO } from '../../utils/statusPedido'
 
 export default function AdminPedidosPage() {
-  const [status, setStatus] = useState(''), [pagina, setPagina] = useState(1)
-  const { dados, erro, carregando, recarregar } = useConsulta(() => listarPedidosAdmin({ status, pagina }), [status, pagina])
+  const [status, setStatus] = useState(''), [pagina, setPagina] = useState(1), [busca, setBusca] = useState('')
+  const { dados, erro, carregando, recarregar } = useConsulta(() => listarPedidosAdmin({ status: ['abertos','cancelados'].includes(status) ? '' : status, filtro: ['abertos','cancelados'].includes(status) ? status : 'todos', busca, pagina }), [status, busca, pagina])
   return <section aria-labelledby="titulo-pedidos">
     <h2 id="titulo-pedidos" className="mb-3 text-h3">Pedidos</h2>
-    <p className="mb-5 text-pequeno text-text-muted">Consulte os pedidos e abra um deles para acompanhar o pagamento, a preparação e a entrega.</p>
+    <p className="mb-5 text-pequeno text-text-muted">Consulte os pedidos registrados e abra o detalhe para acompanhar pagamento, preparação e entrega.</p>
     <div className="mb-5 flex flex-wrap items-end gap-3">
+      <label htmlFor="pedido-busca" className="font-semibold">Buscar pedido ou cliente<Input id="pedido-busca" value={busca} onChange={e => { setBusca(e.target.value); setPagina(1) }} /></label>
       <label htmlFor="pedido-status" className="font-semibold">Situação
         <CampoOpcoes id="pedido-status" className="mt-1" placeholder="Todas as situações"
-          opcoes={Object.entries(STATUS_PEDIDO).map(([valor, info]) => [valor, info.rotulo])} value={status}
+          opcoes={[['abertos','Em andamento'], ['cancelados','Cancelamentos'], ...Object.entries(STATUS_PEDIDO).map(([valor, info]) => [valor, info.rotulo])]} value={status}
           onChange={(e) => { setStatus(e.target.value); setPagina(1) }} />
       </label>
       <Button variant="secundario" onClick={recarregar}>Atualizar pedidos</Button>

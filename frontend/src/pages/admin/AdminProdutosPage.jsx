@@ -9,7 +9,7 @@ import StatusBadge from '../../components/atoms/StatusBadge'
 import Aviso from '../../components/molecules/Aviso'
 import CampoOpcoes from '../../components/molecules/CampoOpcoes'
 import EmptyState from '../../components/molecules/EmptyState'
-import ErroCompacto from '../../components/molecules/ErroCompacto'
+import ErroAdmin from '../../components/molecules/ErroAdmin'
 import Paginacao from '../../components/molecules/Paginacao'
 import { Badge } from '@/components/ui/badge'
 import useConsulta from '../../hooks/useConsulta'
@@ -139,7 +139,7 @@ export default function AdminProdutosPage() {
         </div>
       )}
 
-      {erro && <ErroCompacto onTentar={recarregar}>{erro.message}</ErroCompacto>}
+      {erro && <ErroAdmin erro={erro} recarregar={recarregar} />}
 
       {!carregando && !erro && itens.length === 0 && (
         <EmptyState titulo="Nenhum item encontrado">Tente outro filtro ou cadastre um item novo.</EmptyState>

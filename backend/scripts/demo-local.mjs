@@ -92,6 +92,13 @@ async function preparar() {
         await client.query('COMMIT')
       } catch(e) { await client.query('ROLLBACK');throw e }
     } else if((await client.query('SELECT finalidade FROM aquarilandia_demo_meta')).rows[0]?.finalidade!==marcador) falhar('Identificação do banco de demonstração incompatível.')
+    // Evoluções da main somente no banco de demo identificado, sem reset ou mudança de saldo.
+    await client.query('BEGIN')
+    try {
+      for (const sql of ['34_pagamentos_reconciliacao.sql','35_entrega_logistica.sql','36_pagamentos_cartao.sql'])
+        await client.query(await readFile(join(backend,'db/init',sql),'utf8'))
+      await client.query('COMMIT')
+    } catch (erro) { await client.query('ROLLBACK');throw erro }
     let acesso=await lerJson(acessoArquivo)
     if(!acesso){
       acesso={email:process.env.EMAIL_ADMIN ?? 'admin.demo@example.invalid',senha:process.env.SENHA_ADMIN ?? randomBytes(20).toString('base64url')}

@@ -187,4 +187,33 @@ describe('Orçamentos — HTTP com sessões e papéis reais no PostgreSQL', {
     await assert.rejects(cliente.query("UPDATE orcamentos SET status = 'xyz' WHERE id = $1", [criado.id]),
       (err) => err.code === '23514' && err.constraint === 'ck_orcamentos_status')
   })
+  it('locação pública persiste detalhes opcionais e aparece na consulta administrativa existente', async () => {
+    const mensagem = 'Centro, recepção, 100 litros, início em dezembro'
+    const servicos = await (await fetch(`${origem}/api/servicos`)).json()
+    assert.equal(servicos.find(servico => servico.id === 'locacao').nome, 'Locação de aquários')
+    const criar = body => fetch(`${origem}/api/orcamentos`, { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: origemCors }, body: JSON.stringify({ ...fixture, ...body }) })
+    const resposta = await criar({ servico: 'locacao', mensagem })
+    assert.equal(resposta.status, 201)
+    const corpo = await resposta.json()
+    assert.equal(corpo.servico, 'Locação de aquários')
+    assert.equal(corpo.mensagem, mensagem)
+    const linha = (await cliente.query('SELECT servico,mensagem,status FROM orcamentos WHERE id=$1', [corpo.id])).rows[0]
+    assert.deepEqual(linha, { servico: corpo.servico, mensagem, status: 'novo' })
+    const opcional = await criar({ servico: 'Locação de aquários', mensagem: null })
+    assert.equal(opcional.status, 201)
+    assert.equal((await opcional.json()).mensagem, null)
+    const lista = await (await requisitar('admin', 'GET', '/api/orcamentos?busca=Loca%C3%A7%C3%A3o')).json()
+    assert.equal(lista.total, 2)
+    assert.equal(lista.dados.find(item => item.id === corpo.id).mensagem, mensagem)
+    for (const [sessao, status] of [[null, 401], ['cliente', 403]]) {
+      const negada = await requisitar(sessao)
+      assert.equal(negada.status, status)
+      assert.equal((await negada.text()).includes(mensagem), false)
+    }
+    const antes = (await cliente.query('SELECT count(*)::int AS total FROM orcamentos')).rows[0].total
+    assert.equal((await criar({ servico: 'produto' })).status, 422)
+    assert.equal((await cliente.query('SELECT count(*)::int AS total FROM orcamentos')).rows[0].total, antes)
+  })
+
 })

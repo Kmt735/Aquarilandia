@@ -46,7 +46,7 @@ export default function CriarContaPage() {
         noValidate
         onSubmit={enviar(async (d) => {
           const resposta = await cadastrar(d)
-          toast(resposta.mensagem, { tipo: 'info' })
+          toast(resposta.mensagem ?? 'Conta criada. Entre com seu e-mail e senha.', { tipo: 'info' })
           navigate(`${ROTAS.entrar}?voltar=${encodeURIComponent(voltar)}`)
         })}
       >

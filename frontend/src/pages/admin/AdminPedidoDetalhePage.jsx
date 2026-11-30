@@ -4,7 +4,7 @@ import Button from '../../components/atoms/Button'
 import Input from '../../components/atoms/Input'
 import StatusPedidoBadge from '../../components/atoms/StatusPedidoBadge'
 import Aviso from '../../components/molecules/Aviso'
-import ErroCompacto from '../../components/molecules/ErroCompacto'
+import ErroAdmin from '../../components/molecules/ErroAdmin'
 import LinhaDoTempoPedido from '../../components/organisms/LinhaDoTempoPedido'
 import ResumoPedido from '../../components/organisms/ResumoPedido'
 import useConsulta from '../../hooks/useConsulta'
@@ -19,7 +19,7 @@ export default function AdminPedidoDetalhePage() {
   const { dados, erro, carregando, recarregar } = useConsulta(() => obterPedidoAdmin(id), [id])
   useEffect(() => { if (dados) marcarVisto(String(dados.id)) }, [dados])
   if (carregando) return <p role="status">Carregando pedido…</p>
-  if (erro) return <ErroCompacto onTentar={recarregar}>{erro.message}</ErroCompacto>
+  if (erro) return <ErroAdmin erro={erro} recarregar={recarregar} />
   return <Detalhe key={dados.id} pedido={dados} recarregar={recarregar} />
 }
 function Detalhe({ pedido, recarregar }) {

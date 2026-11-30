@@ -564,4 +564,3 @@ O padrão de commits relatado segue Conventional Commits, como `feat(home): ...`
 ### 11.2 Conflitos e preservação
 
 Antes de mudar de branch ou integrar atualizações, a equipe verifica alterações locais com `git status` e `git diff`. A resolução de conflitos considera a versão de origem, os contratos da API e os testes dos módulos envolvidos. Os arquivos são revisados para remover marcadores de conflito antes do commit.
-
