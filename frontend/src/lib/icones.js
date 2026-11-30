@@ -46,6 +46,7 @@ export const iconeServico = {
   manutencao: Wrench,
   consultoria: MessageCircle,
   empresas: Building2,
+  locacao: AquarioIcon,
 }
 
 export const iconeBusca = { Produto: Package, Peixe: Fish, Categoria: Folder, Página: BookOpen }

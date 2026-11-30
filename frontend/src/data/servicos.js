@@ -41,6 +41,14 @@ export const servicos = [
     icone: '🏢',
     descricao: 'Aquários corporativos para recepções, escritórios e comércios.',
   },
+  {
+    id: 'locacao',
+    nome: 'Locação de aquários',
+    icone: '🐠',
+    descricao: 'Manutenção inclusa, sem compromisso de compra.',
+    disponibilidade: 'a confirmar',
+    cta: 'Solicitar orçamento de locação',
+  },
 ]
 
 export const opcoesServico = [...servicos.map((s) => s.nome), 'Outro']

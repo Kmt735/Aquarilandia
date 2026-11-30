@@ -1,4 +1,4 @@
-import { opcoesServico } from '../../data/servicos.js'
+import { resolverNomeServico } from '../../data/servicos.js'
 import { AppError } from '../../utils/AppError.js'
 import { paginacao } from '../../utils/validacao.js'
 import { orcamentoRepository } from './orcamento.repository.js'
@@ -19,12 +19,12 @@ function validar(body: unknown, campos: readonly (keyof NovoOrcamento)[] = ['nom
   const erros: Record<string, string> = {}
   const nome = String(dados.nome ?? '').trim()
   const telefone = String(dados.telefone ?? '').replace(/\D/g, '')
-  const servico = String(dados.servico ?? '').trim()
+  const servico = typeof dados.servico === 'string' ? resolverNomeServico(dados.servico.trim()) ?? '' : ''
   const mensagem = dados.mensagem ? String(dados.mensagem).trim() || null : null
 
   if (campos.includes('nome') && (nome.length < 2 || nome.length > 120)) erros.nome = 'Digite seu nome (pelo menos 2 letras).'
   if (campos.includes('telefone') && telefone.length !== 10 && telefone.length !== 11) erros.telefone = 'Telefone incompleto. Exemplo: (32) 99999-0000'
-  if (campos.includes('servico') && !opcoesServico.includes(servico)) erros.servico = 'Escolha um serviço da lista.'
+  if (campos.includes('servico') && !servico) erros.servico = 'Escolha um serviço da lista.'
   if (campos.includes('mensagem') && mensagem && mensagem.length > 1000) erros.mensagem = 'A mensagem pode ter até 1000 caracteres.'
 
   if (Object.keys(erros).length) throw new AppError('Dados inválidos', 422, erros)

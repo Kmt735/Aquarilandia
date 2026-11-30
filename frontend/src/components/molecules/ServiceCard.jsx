@@ -35,16 +35,16 @@ export default function ServiceCard({ servico, onOrcamento, compacto = false, ni
           </div>
           <div className="flex items-center gap-2">
             <CalendarClock aria-hidden="true" className="size-4 text-primary-text" />
-            <dt className="text-text-muted">Prazo médio:</dt>
-            <dd className="font-semibold">{servico.prazo ?? A_DEFINIR}</dd>
+            <dt className="text-text-muted">{servico.disponibilidade ? 'Disponibilidade' : 'Prazo médio:'}</dt>
+            <dd className="font-semibold">{servico.disponibilidade ?? servico.prazo ?? A_DEFINIR}</dd>
           </div>
         </dl>
       )}
 
       {onOrcamento && (
         <Button largo className="mt-5" onClick={onOrcamento}>
-          Solicitar orçamento
-          <span className="sr-only">: {servico.nome}</span>
+          {servico.cta ?? 'Solicitar orçamento'}
+          {!servico.cta && <span className="sr-only">: {servico.nome}</span>}
         </Button>
       )}
     </article>

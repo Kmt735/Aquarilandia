@@ -43,6 +43,18 @@ export const servicos: Servico[] = [
     icone: '🏢',
     descricao: 'Aquários corporativos para recepções, escritórios e comércios.',
   },
+  {
+    id: 'locacao',
+    nome: 'Locação de aquários',
+    icone: '🐠',
+    descricao: 'Manutenção inclusa, sem compromisso de compra.',
+  },
 ]
 
 export const opcoesServico = [...servicos.map((s) => s.nome), 'Outro']
+
+// O identificador é estável; nomes antigos continuam aceitos e persistidos no mesmo formato.
+export function resolverNomeServico(valor: string): string | undefined {
+  return servicos.find((servico) => servico.id === valor || servico.nome === valor)?.nome
+    ?? (valor === 'Outro' ? valor : undefined)
+}

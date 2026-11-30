@@ -229,4 +229,22 @@ describe('Orçamentos — criação pública e consulta administrativa HTTP', ()
     assert.deepEqual(await resposta.json(), { erro: 'Erro interno do servidor' })
     assert.equal(listar.mock.callCount(), 0)
   })
+  it('POST resolve locacao no servidor e falha de persistência nunca devolve confirmação', async () => {
+    const criar = () => fetch(`${origem}/api/orcamentos`, { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: env.corsOrigin },
+      body: JSON.stringify({ ...fixture, servico: 'locacao' }) })
+    const resposta = await criar()
+    assert.equal(resposta.status, 201)
+    const corpo = await resposta.json()
+    assert.equal(corpo.servico, 'Locação de aquários')
+    assert.equal(banco.find(item => item.id === corpo.id).servico, corpo.servico)
+    const antes = banco.length
+    mock.method(console, 'error', () => {})
+    mock.method(orcamentoRepository, 'inserir', async () => { throw new Error('SQL e credencial internos') })
+    const falha = await criar()
+    assert.equal(falha.status, 500)
+    assert.deepEqual(await falha.json(), { erro: 'Erro interno do servidor' })
+    assert.equal(banco.length, antes)
+  })
+
 })

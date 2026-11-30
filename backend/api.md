@@ -1154,6 +1154,44 @@ nas respostas administrativas e o `403` de Origin no POST.
 - `telefone` é salvo e devolvido só com dígitos (antes voltava como digitado, com máscara).
 - `mensagem` vazia ou ausente → `null` (antes era omitida).
 
+#### Solicitação de locação de aquários — 30/11/2026
+
+`GET /api/servicos` inclui `{ id: "locacao", nome: "Locação de aquários", ... }`.
+`POST /api/orcamentos` e o PATCH administrativo aceitam em `servico` o **ID estável** do serviço
+(`locacao`, `montagem`, etc.) ou seu nome já aceito, além de `Outro`. O servidor resolve/valida essa lista;
+IDs arbitrários ou de produtos não identificam serviços. Persistência e DTO permanecem com o nome canônico
+em `servico`, preservando registros e consumidores administrativos existentes. Não há nova tabela ou migração.
+
+Exemplo de criação pública (Origin válido continua obrigatório):
+
+```json
+{
+  "nome": "Pessoa de exemplo",
+  "telefone": "32999990000",
+  "servico": "locacao",
+  "mensagem": "Centro, recepção de escritório, cerca de 100 L, início em dezembro"
+}
+```
+
+Resposta `201`: o DTO de orçamento acima, com ID numérico, `servico: "Locação de aquários"` e `status: "novo"`.
+A interface confirma **“Solicitação de orçamento de locação recebida”** e mostra `Solicitação #<id>` somente
+após a resposta válida. Erros conservam os campos; o envio em curso bloqueia outro envio simultâneo.
+Isso não implementa envio de mensagem por WhatsApp/e-mail nem garante entrega de uma resposta comercial.
+Na publicação futura, atualizar o backend antes do frontend, pois o formulário passa a enviar IDs estáveis.
+
+Cidade/bairro, tipo de local, porte/litragem e previsão de início são **opcionais**, registrados no campo
+`mensagem` existente (até 1000 caracteres), sem exigir endereço completo. Nome/telefone e permissões continuam
+iguais. O painel `/admin/orcamentos` já mostra o serviço e permite ler a mensagem integral em “Ver e editar”.
+Consultas continuam admin (`401` sem sessão, `403` para cliente); criação é pública com Origin/rate limit vigentes.
+
+É somente solicitação de proposta: “Valor sob orçamento”, “Disponibilidade a confirmar” e descrição aprovada
+“Manutenção inclusa, sem compromisso de compra.” Não cria carrinho, venda, cobrança, reserva ou movimento de estoque.
+A base atual modela apenas **orçamentos de serviço**, não uma modalidade de orçamento de produto; não foi criado
+um segundo fluxo nem interpretado um ID de produto como serviço. As rotas públicas de produtos são preservadas.
+
+A loja ainda precisa definir disponibilidade real, preços, caução, prazo mínimo, regiões e condições da manutenção.
+Contrato, recorrência, agenda e reserva de unidade física ficam fora deste incremento e exigem definição própria.
+
 ## 5. Erros
 
 Sempre lançar `AppError` (de `utils/AppError.ts`). Nunca responder erro manualmente no controller.
@@ -1222,7 +1260,7 @@ Recurso de outro cliente responde **404** (não 403), para não confirmar que el
 |---|---|---|---|
 | `nome` | `trim` | 2 a 120 caracteres | Digite seu nome (pelo menos 2 letras). |
 | `telefone` | só dígitos | 10 ou 11 dígitos (com DDD) | Telefone incompleto. Exemplo: (32) 99999-0000 |
-| `servico` | `trim` | um dos serviços de `data/servicos.ts` (`opcoesServico`) | Escolha um serviço da lista. |
+| `servico` | `trim` | ID ou nome de serviço de `data/servicos.ts`, ou `Outro` (resolvido pelo servidor) | Escolha um serviço da lista. |
 | `mensagem` | `trim`; vazio → `null` | opcional, até 1000 caracteres | A mensagem pode ter até 1000 caracteres. |
 
 - `?status=` do `GET` fora da lista → `400` `'Parâmetros inválidos'` com
