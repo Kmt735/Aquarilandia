@@ -5,6 +5,8 @@ import WaterWave from '../atoms/WaterWave'
 import AquariumBackground from '../molecules/AquariumBackground'
 import WhatsAppIcon from '../icons/WhatsAppIcon'
 import { A_DEFINIR, AVISO_PAGAMENTO, formasPagamento, politicas, redes, unidades } from '../../data/loja'
+import { empresa } from '../../data/empresa'
+import { linkWhatsApp } from '../../data/contato'
 import useMediaQuery from '../../hooks/useMediaQuery'
 import useUI from '../../hooks/useUI'
 import useWhatsApp from '../../hooks/useWhatsApp'
@@ -142,9 +144,12 @@ export default function Footer() {
           </Grupo>
         </div>
 
-        <p className="relative mx-auto max-w-[1200px] border-t border-border-strong px-4 py-5 text-legenda text-text-muted sm:px-6 desk:px-10">
-          © {new Date().getFullYear()} Aquarilândia. Todos os direitos reservados.
-        </p>
+        <div className="relative mx-auto max-w-[1200px] space-y-1 border-t border-border-strong px-4 py-5 text-legenda text-text-muted sm:px-6 desk:px-10">
+          <p>Responsável pelas vendas online: {empresa.razaoSocial} · CNPJ {empresa.cnpj}</p>
+          <address className="not-italic">{empresa.endereco}</address>
+          <p>Atendimento: <a href={linkWhatsApp()} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">WhatsApp {empresa.whatsapp}<span className="sr-only"> (abre em nova aba)</span></a></p>
+          <p>© {new Date().getFullYear()} {empresa.nomeFantasia}. Todos os direitos reservados.</p>
+        </div>
       </div>
     </footer>
   )

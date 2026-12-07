@@ -1,6 +1,7 @@
 // Informações institucionais usadas no rodapé, na seção de confiança e nas políticas.
 // Onde falta dado real, o texto diz "a definir com a loja" (nada inventado).
 import { politicasComerciais } from './politicas'
+import { politicasInstitucionais } from './politicas-institucionais'
 
 export const A_DEFINIR = 'a definir com a loja'
 
@@ -34,16 +35,7 @@ export const AVISO_PAGAMENTO =
 
 export const politicas = {
   ...politicasComerciais,
-  privacidade: {
-    titulo: 'Política de privacidade',
-    provisoria: true,
-    secoes: [{ titulo: 'Texto em produção', texto: 'Texto da política de privacidade: a definir com a loja.' }],
-  },
-  termos: {
-    titulo: 'Termos de uso',
-    provisoria: true,
-    secoes: [{ titulo: 'Texto em produção', texto: 'Texto dos termos de uso: a definir com a loja.' }],
-  },
+  ...politicasInstitucionais,
   acessibilidade: {
     titulo: 'Acessibilidade',
     provisoria: false,
