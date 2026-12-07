@@ -22,10 +22,10 @@ import { listarCategorias } from '../../services/catalogo'
 import { atualizarImagemProduto } from '../../services/imagem-produto'
 import { ROTAS } from '../../utils/rotas'
 import { regras } from '../../utils/validacao'
+import { mascararPreco, precoParaCentavos } from '../../utils/preco-input'
 
-const precoParaCentavos = (v) => Math.round(Number(String(v).trim().replace(',', '.')) * 100)
 const regraPreco = (v) =>
-  /^\d{1,8}([.,]\d{1,2})?$/.test(String(v).trim()) && precoParaCentavos(v) >= 0 && precoParaCentavos(v) <= 2147483647 ? null : 'Digite o preço em reais. Exemplo: 29,90.'
+  Number.isInteger(precoParaCentavos(v)) ? null : 'Digite um preço de R$ 0,00 a R$ 21.474.836,47.'
 
 export default function AdminItemFormPage() {
   const { id } = useParams()
@@ -90,13 +90,13 @@ function FormularioItem({ item, categorias }) {
     nome: item?.nome ?? '',
     marca: item?.marca ?? '',
     descricao: item?.descricao ?? '',
-    preco: item ? (item.preco / 100).toFixed(2).replace('.', ',') : '',
+    preco: item ? mascararPreco(item.preco) : '',
     ...valoresIniciaisFicha(),
     ...(item ? preencherFicha(item.categoria, item.ficha?.dados) : {}),
   }))
 
   const regrasCampos = { nome: regras.obrigatorio, preco: regraPreco, ...regrasFicha(slug) }
-  const { campo, erros, enviar, enviando, erroGeral, formRef } = useFormulario(inicial, regrasCampos)
+  const { campo, alterar, erros, enviar, enviando, erroGeral, formRef } = useFormulario(inicial, regrasCampos)
 
   // Erros do servidor para campos que não existem na tela são mostrados em lista
   const visiveis = new Set(['nome', 'marca', 'descricao', 'preco', ...fichaCampos.map((c) => nomeCampo(slug, c.nome))])
@@ -155,6 +155,12 @@ function FormularioItem({ item, categorias }) {
       </Link>
       <h2 className="mb-6 text-h3">{editando ? `Editar: ${item.nome}` : 'Novo item'}</h2>
 
+      {!editando && (
+        <Aviso tipo="info" className="mb-5">
+          O produto será cadastrado com estoque zero. Depois de salvar, abra <strong>Estoque</strong>, encontre o produto e clique em <strong>Dar entrada</strong> para registrar as unidades disponíveis.
+        </Aviso>
+      )}
+
       <form ref={formRef} noValidate onSubmit={salvar} className="rounded-card border border-border-strong bg-surface p-6 desk:p-8">
         {erroGeral && (
           <Aviso tipo="erro" role="alert" className="mb-4">
@@ -196,8 +202,8 @@ function FormularioItem({ item, categorias }) {
         </FormField>
 
         <div className="grid gap-x-4 sm:grid-cols-2">
-          <FormField id="item-preco" label="Preço (R$)" obrigatorio erro={erros.preco} ajuda="Em reais, com vírgula. Exemplo: 29,90.">
-            <Input inputMode="decimal" placeholder="29,90" {...campo('preco')} />
+          <FormField id="item-preco" label="Preço (R$)" obrigatorio erro={erros.preco} ajuda="Digite os números; os dois últimos são os centavos. Exemplo: 2990 vira 29,90.">
+            <Input inputMode="numeric" autoComplete="off" placeholder="0,00" {...campo('preco')} onChange={(e) => alterar('preco', mascararPreco(e.target.value))} />
           </FormField>
           <FormField id="item-marca" label="Marca" erro={erros.marca}>
             <Input autoComplete="off" {...campo('marca')} />
