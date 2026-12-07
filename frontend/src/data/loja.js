@@ -17,10 +17,10 @@ export const unidades = [
   {
     id: 'matosinhos',
     unidade: 'Matosinhos',
-    linhas: ['Avenida Josué de Queiroz, 115', 'São João del Rei/MG'],
+    linhas: ['Avenida Josué de Queiroz, 518', 'São João del Rei/MG'],
     horario: null,
     mapaUrl:
-      'https://www.google.com/maps/place/Aquaril%C3%A2ndia+Matosinhos+Aquarismo/@-21.1279278,-44.2426833,17z/data=!3m1!4b1!4m6!3m5!1s0xa1c7758e94b9b9:0x33cd0a02d79b42e!8m2!3d-21.1279278!4d-44.2401084!16s%2Fg%2F11vc2rs2x9?entry=ttu&g_ep=EgoyMDI2MTAxMy4wIKXMDSoASAFQAw%3D%3D',
+      'https://www.google.com/maps/search/?api=1&query=Aquaril%C3%A2ndia%20Matosinhos%20Avenida%20Josu%C3%A9%20de%20Queiroz%20518%20S%C3%A3o%20Jo%C3%A3o%20del-Rei%20MG',
   },
 ]
 

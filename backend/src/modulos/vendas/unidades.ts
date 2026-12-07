@@ -2,7 +2,7 @@ import { AppError } from '../../utils/AppError.js'
 
 export const unidadesRetirada = {
   centro: { id: 'centro', nome: 'Aquarilândia Centro', endereco: 'Rua Antônio Rocha, 27 – Centro – São João del-Rei/MG' },
-  matosinhos: { id: 'matosinhos', nome: 'Aquarilândia Matosinhos', endereco: 'Avenida Josué de Queiroz, 115 – São João del-Rei/MG' },
+  matosinhos: { id: 'matosinhos', nome: 'Aquarilândia Matosinhos', endereco: 'Avenida Josué de Queiroz, 518 – São João del-Rei/MG' },
 } as const
 // Mantém Centro para leitura dos snapshots e avisos de pedidos antigos.
 // Novas compras online são retiradas exclusivamente em Matosinhos.

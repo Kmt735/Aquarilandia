@@ -8,9 +8,9 @@ após confirmação do pagamento, durante o atendimento; o aviso de pedido pront
 obrigatório antes da retirada. Não se trata de agendamento nem liberação automática.
 Os snapshots de pedidos antigos, inclusive Centro, permanecem intactos.
 
-O número do endereço de Matosinhos ainda precisa de confirmação: fontes públicas divergem
-entre 115 e 518. A implementação mantém o endereço existente, sem presumir que a sede
-cadastral seja necessariamente o ponto atual de retirada.
+O responsável pelo site autorizou usar Avenida Josué de Queiroz, 518, em Matosinhos,
+em 07/12/2026, com conferência posterior pela loja. Site, link de mapa e endereço dos
+novos pedidos foram atualizados; snapshots históricos não são regravados.
 
 A loja informou entrega local em São João del-Rei, incluindo distritos e zona rural,
 de segunda a sexta, com estimativa de até dois dias úteis e tarifa por bairro/localidade.
