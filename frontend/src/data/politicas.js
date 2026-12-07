@@ -1,33 +1,33 @@
-// Textos fornecidos pela loja em 17/11/2026.
+// Textos fornecidos pela loja; retirada atualizada em 07/12/2026.
 // Entrega de peixes restrita ao município; retirada permitida a clientes de qualquer cidade.
 export const politicasComerciais = {
   entrega: {
     titulo: 'Política de entrega',
     provisoria: false,
-    introducao: 'A Aquarilândia realiza vendas para todo o território nacional, oferecendo diferentes modalidades de entrega para atender nossos clientes com praticidade e segurança.',
+    introducao: 'A Aquarilândia oferece retirada na unidade Matosinhos e atendimento para entregas conforme a cobertura e as modalidades disponíveis na finalização da compra.',
     secoes: [
       {
         titulo: '1. Abrangência',
         blocos: [
-          'Atendemos clientes de todo o Brasil para produtos e equipamentos de aquarismo, conforme disponibilidade das modalidades de envio.',
+          'Clientes de qualquer cidade podem comprar para retirada na unidade Matosinhos. O envio de produtos para outras cidades ainda está em definição; consulte o atendimento antes de comprar para entrega.',
           'A entrega de peixes ornamentais é exclusiva para endereços de São João del-Rei, Minas Gerais. Clientes de outras cidades poderão comprar peixes pelo site para retirada gratuita na loja.',
         ],
       },
       {
         titulo: '2. Modalidades de entrega',
         blocos: [
-          { subtitulo: 'Entrega própria', texto: 'Disponível exclusivamente para endereços localizados em São João del-Rei/MG.' },
-          { subtitulo: 'Correios e transportadoras parceiras', texto: 'Disponíveis para outras localidades do território nacional, conforme cobertura e restrições de transporte de cada modalidade.' },
-          { subtitulo: 'Retirada gratuita na loja', texto: 'O cliente poderá optar pela retirada do pedido em uma das unidades físicas:' },
-          { lista: ['Aquarilândia Centro;', 'Aquarilândia Matosinhos.'] },
-          'A retirada deverá ser selecionada durante a compra e dependerá da confirmação de disponibilidade do pedido na unidade escolhida.',
+          { subtitulo: 'Entrega própria', texto: 'Atende São João del-Rei/MG, incluindo distritos e zona rural. As entregas são realizadas de segunda a sexta; a taxa varia conforme o bairro ou a localidade e precisa estar confirmada antes do pagamento.' },
+          { subtitulo: 'Correios e transportadoras parceiras', texto: 'O envio para outras cidades depende da definição de modalidade, embalagem, cobertura, tarifa e prazo. Consulte o atendimento; não há envio nacional automaticamente disponível para todos os produtos.' },
+          { subtitulo: 'Retirada gratuita na loja', texto: 'A retirada de compras online é gratuita e realizada exclusivamente na unidade Matosinhos:' },
+          { lista: ['Aquarilândia Matosinhos — segunda a sexta, das 9h às 18h.'] },
+          'Selecione a retirada durante a compra. A preparação é estimada em cerca de 40 minutos após a confirmação do pagamento, durante o horário de atendimento. Aguarde o aviso de pedido pronto antes de retirar.',
         ],
       },
       {
         titulo: '3. Prazo de preparação e entrega',
         blocos: [
           'O prazo de preparação poderá variar conforme o produto adquirido, sua disponibilidade em estoque e a necessidade de embalagem especial.',
-          'O prazo total estimado de entrega será informado durante a finalização da compra, considerando o tempo de preparação e o transporte.',
+          'Para entrega própria, a estimativa é de até 2 dias úteis após a confirmação do pagamento. As entregas ocorrem de segunda a sexta. Confira as condições apresentadas antes de concluir a compra.',
         ],
       },
       { titulo: '4. Acompanhamento do pedido', blocos: ['Quando disponível, o código de rastreamento será encaminhado ao cliente para acompanhamento da entrega.'] },
@@ -50,7 +50,7 @@ export const politicasComerciais = {
         blocos: [
           'A entrega de peixes ornamentais será exclusiva para São João del-Rei/MG. A retirada na loja será permitida a clientes de qualquer cidade.',
           'Os peixes poderão ser:',
-          { lista: ['Entregues pela equipe da Aquarilândia em São João del-Rei/MG;', 'Retirados gratuitamente nas unidades Centro e Matosinhos.'] },
+          { lista: ['Entregues pela equipe da Aquarilândia em São João del-Rei/MG;', 'Retirados gratuitamente na unidade Matosinhos, de segunda a sexta, das 9h às 18h.'] },
           'Não será permitido o envio de peixes pelos Correios ou transportadoras convencionais.',
           'Os animais serão acondicionados em embalagens apropriadas para o transporte de peixes vivos.',
           'A disponibilidade das espécies estará sujeita à confirmação do estoque.',
@@ -61,7 +61,7 @@ export const politicasComerciais = {
         titulo: '8. Compras de produtos e peixes no mesmo pedido',
         blocos: [
           'Clientes poderão adquirir produtos, equipamentos e peixes ornamentais no mesmo pedido.',
-          'Nessas situações, estarão disponíveis exclusivamente as modalidades de entrega própria em São João del-Rei/MG ou retirada nas lojas físicas, respeitando as condições de transporte dos animais vivos. Clientes de outras cidades deverão selecionar a retirada na loja.',
+          'Nessas situações, estarão disponíveis exclusivamente as modalidades de entrega própria em São João del-Rei/MG ou retirada na unidade Matosinhos, respeitando as condições de transporte dos animais vivos. Clientes de outras cidades deverão selecionar a retirada na loja.',
         ],
       },
     ],
@@ -119,7 +119,7 @@ export const politicasComerciais = {
   frete: {
     titulo: 'Política de frete',
     provisoria: false,
-    introducao: 'A Aquarilândia oferece diferentes modalidades de envio para atender clientes de todo o Brasil.',
+    introducao: 'Confira as condições de frete e retirada antes de concluir a compra. As entregas dependem das modalidades e tarifas disponíveis para o endereço e os produtos do pedido.',
     secoes: [
       {
         titulo: '1. Cálculo do frete',
@@ -133,16 +133,16 @@ export const politicasComerciais = {
         titulo: '2. Entrega própria em São João del-Rei',
         blocos: [
           'A Aquarilândia disponibiliza entrega própria exclusivamente para endereços localizados em São João del-Rei/MG.',
-          'O valor e o prazo serão apresentados conforme as condições disponíveis para o endereço informado.',
+          'A taxa varia conforme o bairro ou a localidade, incluindo distritos e zona rural. A estimativa é de até 2 dias úteis, com entregas de segunda a sexta. O valor precisa estar confirmado antes do pagamento.',
         ],
       },
-      { titulo: '3. Envio para outras localidades', blocos: ['Para as demais cidades e estados, o envio será realizado pelos Correios ou transportadoras parceiras, conforme disponibilidade e características dos produtos.'] },
+      { titulo: '3. Envio para outras localidades', blocos: ['O envio para outras cidades ainda está em definição. A modalidade, a embalagem, o preço e o prazo precisam ser confirmados antes da compra para entrega. Consulte o atendimento sobre os produtos que deseja adquirir.'] },
       {
         titulo: '4. Retirada gratuita',
         blocos: [
-          'O cliente poderá escolher a retirada gratuita em uma das unidades físicas:',
-          { lista: ['Aquarilândia Centro;', 'Aquarilândia Matosinhos.'] },
-          'Não haverá cobrança de frete nessa modalidade.',
+          'A retirada de compras online é gratuita e exclusiva na unidade Matosinhos:',
+          { lista: ['Aquarilândia Matosinhos — segunda a sexta, das 9h às 18h.'] },
+          'Não haverá cobrança de frete nessa modalidade. A preparação é estimada em cerca de 40 minutos após a confirmação do pagamento, durante o horário de atendimento. Aguarde o aviso de pedido pronto.',
         ],
       },
       { titulo: '5. Frete promocional', blocos: ['A Aquarilândia poderá oferecer condições especiais de frete, incluindo descontos e campanhas de frete grátis, conforme regras específicas divulgadas em cada promoção.'] },
@@ -158,7 +158,7 @@ export const politicasComerciais = {
         blocos: [
           'A entrega de peixes ornamentais será exclusiva para endereços de São João del-Rei/MG. Clientes de qualquer cidade poderão optar pela retirada na loja.',
           'Para esses pedidos, estarão disponíveis somente:',
-          { lista: ['Entrega própria da Aquarilândia em São João del-Rei/MG;', 'Retirada gratuita nas unidades Centro e Matosinhos.'] },
+          { lista: ['Entrega própria da Aquarilândia em São João del-Rei/MG;', 'Retirada gratuita na unidade Matosinhos.'] },
           'Não será permitido o envio de peixes pelos Correios ou transportadoras convencionais.',
         ],
       },

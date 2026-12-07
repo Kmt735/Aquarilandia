@@ -16,7 +16,7 @@ import { listarEnderecos, salvarEndereco } from '../../services/conta'
 import { calcularFrete } from '../../services/frete'
 import { textoEndereco } from '../../utils/endereco'
 import { formatarPreco } from '../../utils/format'
-import { unidades } from '../../data/loja'
+import { horarioRetirada, orientacaoRetirada, unidadesParaRetirada } from '../../data/loja'
 import { ROTAS, urlEtapaCheckout } from '../../utils/rotas'
 
 // Etapa 2 · endereço salvo, endereço novo ou retirada na loja.
@@ -75,11 +75,11 @@ export default function EtapaEntregaPage() {
   const continuar = () => {
     if (!escolha || escolha === 'novo') return setErroEscolha('Escolha um endereço ou a retirada na loja.')
     if (escolha !== 'retirada' && (frete.carregando || !opcaoEntrega)) return setErroEscolha('Aguarde a cotação de entrega.')
-    if (escolha === 'retirada' && !['centro','matosinhos'].includes(unidadeRetirada)) return setErroEscolha('Escolha a unidade Centro ou Matosinhos.')
+    if (escolha === 'retirada' && !unidadesParaRetirada.some((u) => u.id === unidadeRetirada)) return setErroEscolha('Selecione a unidade Matosinhos para retirar.')
     if (entregaBloqueada) return setErroEscolha(opcaoEntrega.motivo)
     const entrega =
       escolha === 'retirada'
-        ? { tipo: 'retirada', escolha, unidadeRetirada, resumo: `Aquarilândia ${unidades.find((u) => u.id === unidadeRetirada).unidade} · ${unidades.find((u) => u.id === unidadeRetirada).linhas.join(' · ')}`, frete: 0 }
+        ? { tipo: 'retirada', escolha, unidadeRetirada, resumo: `Aquarilândia ${unidadesParaRetirada.find((u) => u.id === unidadeRetirada).unidade} · ${unidadesParaRetirada.find((u) => u.id === unidadeRetirada).linhas.join(' · ')}`, frete: 0 }
         : { tipo: 'endereco', escolha, servicoFreteId:opcaoEntrega.servicoFreteId, cep: enderecoEscolhido.cep, resumo: textoEndereco(enderecoEscolhido), frete: opcaoEntrega?.valor ?? null, prazo: opcaoEntrega?.prazo ?? null }
     salvar({ entrega })
     navigate(urlEtapaCheckout('pagamento'))
@@ -142,7 +142,7 @@ export default function EtapaEntregaPage() {
                     <Store aria-hidden="true" className="size-4 text-primary-text" />
                     Retirar na loja · grátis
                   </span>
-                  <span className="block text-pequeno text-text-muted">Escolha Centro ou Matosinhos. Aguarde o aviso de que seu pedido está pronto antes de retirar.</span>
+                  <span className="block text-pequeno text-text-muted">Exclusivamente na unidade Matosinhos. {horarioRetirada}. Aguarde o aviso de pedido pronto antes de retirar.</span>
                 </>,
               )}
               {opcao('novo', <span className="font-bold">Entregar em um endereço novo</span>)}
@@ -152,11 +152,11 @@ export default function EtapaEntregaPage() {
 
         {escolha === 'retirada' && <fieldset className="mt-5 rounded-card border border-border-strong p-4">
           <legend className="px-2 font-semibold">Unidade para retirada</legend>
-          {unidades.map((u) => <label key={u.id} className="mb-3 flex cursor-pointer items-start gap-3">
+          {unidadesParaRetirada.map((u) => <label key={u.id} className="mb-3 flex cursor-pointer items-start gap-3">
             <input className="mt-1 size-5 accent-primary" type="radio" name="unidade-retirada" value={u.id} checked={unidadeRetirada===u.id} onChange={() => {setUnidadeRetirada(u.id);setErroEscolha(null)}} />
             <span><strong>Aquarilândia {u.unidade}</strong><span className="block text-pequeno text-text-muted">{u.linhas.join(' · ')}</span></span>
           </label>)}
-          <p className="text-pequeno text-text-muted">A equipe confirmará a disponibilidade na unidade escolhida ao preparar o pedido.</p>
+          <p className="text-pequeno text-text-muted">{orientacaoRetirada}</p>
         </fieldset>}
         {enderecoEscolhido && opcoesEntrega.some((o) => o.disponivel) && <label className="mt-5 block font-semibold">
           Modalidade de entrega

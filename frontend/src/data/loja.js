@@ -24,6 +24,10 @@ export const unidades = [
   },
 ]
 
+export const unidadesParaRetirada = unidades.filter((u) => u.id === 'matosinhos')
+export const horarioRetirada = 'Segunda a sexta, das 9h às 18h'
+export const orientacaoRetirada = 'Preparação estimada em cerca de 40 minutos após a confirmação do pagamento, durante o horário de atendimento. Aguarde o aviso de pedido pronto antes de retirar.'
+
 export const redes = [
   { nome: 'Instagram', url: 'https://www.instagram.com/aquarilandia/' },
   { nome: 'Facebook', url: 'https://www.facebook.com/aquarilandiasjdr/?locale=pt_BR' },
@@ -70,12 +74,12 @@ export const perguntasLoja = [
   {
     grupo: 'Entrega',
     pergunta: 'Vocês entregam em todo o Brasil?',
-    resposta: 'Produtos, sim: entregamos para todo o Brasil. Peixes vivos, só em São João del Rei. Fora daqui, você pode retirar os peixes na loja.',
+    resposta: 'As modalidades disponíveis dependem do produto e do endereço informado na compra. O envio para outras cidades ainda está em definição; consulte o atendimento antes de comprar para entrega. Peixes vivos são entregues somente em São João del-Rei ou retirados na unidade Matosinhos.',
   },
   {
     grupo: 'Entrega',
     pergunta: 'Posso retirar na loja?',
-    resposta: 'A retirada é gratuita nas unidades Centro e Matosinhos e depende da confirmação de disponibilidade do pedido na unidade escolhida. Clientes de qualquer cidade podem retirar, inclusive pedidos com peixes.',
+    resposta: `A retirada de compras online é gratuita e exclusiva na unidade Matosinhos. ${horarioRetirada}. ${orientacaoRetirada} Clientes de qualquer cidade podem retirar, inclusive pedidos com peixes.`,
   },
   { grupo: 'Entrega', pergunta: 'Qual o prazo e o valor do frete?', resposta: 'O frete aparece no carrinho depois que você informa o CEP. Valores e prazos: a definir com a loja.', pendente: true },
   { grupo: 'Pagamento', pergunta: 'Quais as formas de pagamento?', resposta: 'Pix, com QR code e copia e cola no site, ou cartão na página de pagamento da AbacatePay.' },

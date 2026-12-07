@@ -49,10 +49,12 @@ it('configuração inválida falha sem repetir conteúdo ou permitir tarifas neg
   }
   assert.throws(()=>lerTabelaTransporte(JSON.stringify({servicos:[nacionalFixture,nacionalFixture]})))
 })
-it('unidade é obrigatória, validada e participa da idempotência', () => {
+it('novos pedidos aceitam somente Matosinhos; unidade permanece no hash de idempotência', () => {
   const pedido={itens:[{produtoId:1,quantidade:1}],retirada:true,totalEsperado:1000}
-  for (const unidadeRetirada of [undefined,'outra','__proto__',null]) assert.throws(()=>validarPedido({...pedido,unidadeRetirada},'endereco'),e=>e.statusCode===422)
-  const a=validarPedido({...pedido,unidadeRetirada:'centro'},'endereco'), b=validarPedido({...pedido,unidadeRetirada:'matosinhos'},'endereco')
+  for (const unidadeRetirada of [undefined,'centro','outra','__proto__',null]) assert.throws(()=>validarPedido({...pedido,unidadeRetirada},'endereco'),e=>e.statusCode===422)
+  const a=validarPedido({...pedido,unidadeRetirada:'matosinhos'},'endereco')
+  assert.equal(a.entrega.unidadeRetirada,'matosinhos')
+  const b={...a,entrega:{...a.entrega,unidadeRetirada:'centro'}}
   assert.notEqual(hashDoPedido(a),hashDoPedido(b))
   assert.notEqual(hashDoPedido(validarPedido({itens:pedido.itens,enderecoId:1,totalEsperado:1000,servicoFreteId:'a'},'endereco')),
     hashDoPedido(validarPedido({itens:pedido.itens,enderecoId:1,totalEsperado:1000,servicoFreteId:'b'},'endereco')))

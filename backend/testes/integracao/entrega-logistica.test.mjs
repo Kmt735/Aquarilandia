@@ -63,15 +63,16 @@ describe('Unidade de retirada e transporte por embalagem — PostgreSQL real e t
     assert.deepEqual((await c.query('SELECT preco,estoque FROM produtos WHERE id=$1',[produto])).rows[0],antes)
     assert.equal((await pedir('GET',`/produtos/${produto}`,undefined,null)).status,200)
   })
-  it('unidade obrigatória, snapshot, replay sem nova baixa; mudar unidade conflita',async()=>{
+  it('somente Matosinhos em novos pedidos; snapshot e replay preservam saldo',async()=>{
     const body={itens:itens(),retirada:true,totalEsperado:1000},chave=randomUUID()
     assert.equal((await criar(body)).status,422)
-    const r=await criar({...body,unidadeRetirada:'centro'},chave);assert.equal(r.status,201)
-    assert.equal(r.corpo.unidadeRetirada.id,'centro');assert.match(r.corpo.unidadeRetirada.endereco,/Antônio Rocha/)
+    assert.equal((await criar({...body,unidadeRetirada:'centro'})).status,422)
+    const r=await criar({...body,unidadeRetirada:'matosinhos'},chave);assert.equal(r.status,201)
+    assert.equal(r.corpo.unidadeRetirada.id,'matosinhos');assert.match(r.corpo.unidadeRetirada.endereco,/Josué de Queiroz/)
     const saldo=(await c.query('SELECT estoque FROM produtos WHERE id=$1',[produto])).rows[0].estoque
-    const repetida=await criar({...body,unidadeRetirada:'centro'},chave);assert.equal(repetida.replay,'true')
+    const repetida=await criar({...body,unidadeRetirada:'matosinhos'},chave);assert.equal(repetida.replay,'true')
     assert.equal((await c.query('SELECT estoque FROM produtos WHERE id=$1',[produto])).rows[0].estoque,saldo)
-    assert.equal((await criar({...body,unidadeRetirada:'matosinhos'},chave)).status,409)
+    assert.equal((await criar({...body,itens:itens(produto,2),totalEsperado:2000,unidadeRetirada:'matosinhos'},chave)).status,409)
     const detalhe=await pedir('GET',`/clientes/me/vendas/${r.corpo.id}`,undefined,cliente)
     assert.deepEqual(detalhe.corpo.unidadeRetirada,r.corpo.unidadeRetirada)
     await assert.rejects(c.query("UPDATE vendas SET unidade_retirada=$2 WHERE id=$1",[r.corpo.id,JSON.stringify({nome:'Fixture',endereco:'Fixture'})]),e=>e.code==='23514')

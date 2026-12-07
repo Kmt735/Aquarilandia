@@ -1,5 +1,30 @@
 # Unidade de retirada e cálculo de transporte — 17/11/2026
 
+## Atualização comercial de 07/12/2026
+
+Novas compras online passam a aceitar retirada somente em Matosinhos, de segunda a sexta,
+das 9h às 18h. A preparação informada ao cliente é uma estimativa de cerca de 40 minutos
+após confirmação do pagamento, durante o atendimento; o aviso de pedido pronto continua
+obrigatório antes da retirada. Não se trata de agendamento nem liberação automática.
+Os snapshots de pedidos antigos, inclusive Centro, permanecem intactos.
+
+O número do endereço de Matosinhos ainda precisa de confirmação: fontes públicas divergem
+entre 115 e 518. A implementação mantém o endereço existente, sem presumir que a sede
+cadastral seja necessariamente o ponto atual de retirada.
+
+A loja informou entrega local em São João del-Rei, incluindo distritos e zona rural,
+de segunda a sexta, com estimativa de até dois dias úteis e tarifa por bairro/localidade.
+A tabela existente de entrega própria tem preço único por pedido; **ainda é necessário
+adaptar a seleção por localidade e obter os valores reais antes de habilitar**.
+
+Envios nacionais não possuem conta, contrato ou tabela definidos; peso e medidas das
+embalagens também não foram fornecidos. O cálculo nacional permanece indisponível em
+produção sem configuração. Peixes continuam restritos a entrega municipal ou retirada.
+O texto público não promete envio nacional disponível para todos os produtos.
+
+As seções abaixo documentam a implementação inicial e seu histórico de validação; a regra
+atual de novas retiradas prevalece sobre as referências antigas à escolha de duas unidades.
+
 Implementação local, sem deploy. A loja informou que ainda não há conta, contrato ou tabela de frete. O cálculo está implementado para **tarifas contratadas configuráveis**, sem depender de uma API externa. Não existe cotação online de Correios/transportadora nesta implementação. Não há preços comerciais inventados: até receber/configurar a tabela aprovada, entregas em produção respondem 503 e retirada continua disponível.
 
 ## Retirada

@@ -18,12 +18,15 @@ test('cadastro, login, Pix, confirmação e estorno usam API, sessão e estoque 
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
   await expect(page).toHaveURL(/\/checkout\/entrega/)
   await page.getByRole('radio', { name: /Retirar na loja/ }).check()
-  await page.getByRole('radio', { name: /Aquarilândia Centro/ }).check()
+  await page.getByRole('radio', { name: /Aquarilândia Matosinhos/ }).check()
+  await expect(page.getByRole('radio', { name: /Aquarilândia Centro/ })).toHaveCount(0)
+  await expect(page.getByText(/Segunda a sexta, das 9h às 18h/)).toBeVisible()
+  await expect(page.getByText(/Preparação estimada em cerca de 40 minutos/)).toBeVisible()
   await page.getByRole('button', { name: /Continuar para o pagamento/ }).click()
   const criada = page.waitForResponse((r) => /\/api\/vendas$/.test(r.url()) && r.request().method() === 'POST')
   await page.getByRole('button', { name: /Gerar Pix de/ }).click()
   const venda = await (await criada).json()
-  expect(venda.unidadeRetirada.id).toBe('centro')
+  expect(venda.unidadeRetirada.id).toBe('matosinhos')
   await expect(page.getByLabel('Pix copia e cola')).toHaveValue(/PIX-FICTICIO/)
   expect((await sistema.cliente.query('SELECT status FROM vendas WHERE id=$1', [venda.id])).rows[0].status).toBe('aguardando_pagamento')
   const saldo = (await sistema.cliente.query('SELECT estoque FROM produtos WHERE id=$1', [sistema.ids.aquario])).rows[0].estoque
@@ -137,7 +140,7 @@ test('cliente escolhe serviço com peso cubado e pedido grava transportadora e t
   expect(gravado.servico_frete.id).toBe('rapido');expect(gravado.frete).toBe(4500)
 })
 
-test('cartão de crédito ou débito reutiliza o checkout e confirma o pagamento pelo servidor', async ({ page, sistema }) => {
+test('cartão reutiliza o checkout e confirma o pagamento pelo servidor', async ({ page, sistema }) => {
   const email = `${randomUUID()}@cartao.example`, senha = 'SenhaCartaoFixture123!'
   expect((await page.request.post(`${sistema.origem}/api/auth/cadastro`, {
     headers: { Origin: sistema.origem }, data: { nome: 'Cliente Cartão', email, senha, telefone: '32999990000', aceiteTermos: true },
@@ -149,16 +152,16 @@ test('cartão de crédito ou débito reutiliza o checkout e confirma o pagamento
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
   await expect(page).toHaveURL(/\/checkout\/entrega/)
   await page.getByRole('radio', { name: /Retirar na loja/ }).check()
-  await page.getByRole('radio', { name: /Aquarilândia Centro/ }).check()
+  await page.getByRole('radio', { name: /Aquarilândia Matosinhos/ }).check()
   await page.getByRole('button', { name: /Continuar para o pagamento/ }).click()
-  await page.getByRole('radio', { name: /Cartão de crédito ou débito/ }).check()
+  await page.getByRole('radio', { name: /^Cartão/ }).check()
   const criada = page.waitForResponse(r => /\/api\/vendas$/.test(r.url()) && r.request().method() === 'POST')
   await page.getByRole('button', { name: /Pagar com cartão/ }).click()
   const venda = await (await criada).json()
   await expect(page.getByRole('link', { name: 'Pagar na AbacatePay' })).toHaveAttribute('href', /^https:\/\/app\.abacatepay\.com\/pay\/bill_/)
   expect((await sistema.cliente.query('SELECT status FROM vendas WHERE id=$1', [venda.id])).rows[0].status).toBe('aguardando_pagamento')
   await page.reload()
-  await expect(page.getByRole('radio', { name: /Cartão de crédito ou débito/ })).toBeChecked()
+  await expect(page.getByRole('radio', { name: /^Cartão/ })).toBeChecked()
   await page.getByRole('button', { name: /Pagar com cartão/ }).click()
   await expect(page.getByRole('link', { name: 'Pagar na AbacatePay' })).toBeVisible()
   await page.goto(`/minha-conta/compras/${venda.id}`)
