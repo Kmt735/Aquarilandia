@@ -109,7 +109,7 @@ export default function CompraDetalhePage() {
             )}
           </section>
           {pedido.financeiro && <section aria-labelledby="titulo-pagamento-compra" className="rounded-card border border-border-strong bg-surface p-5">
-            <h3 id="titulo-pagamento-compra" className="mb-1 text-h4">{pedido.financeiro.metodo === 'cartao' ? 'Cartão de crédito ou débito' : 'Pagamento Pix'}</h3>
+            <h3 id="titulo-pagamento-compra" className="mb-1 text-h4">{pedido.financeiro.metodo === 'cartao' ? 'Cartão' : 'Pagamento Pix'}</h3>
             <p className="text-pequeno text-text-muted">{pedido.financeiro.mensagem}</p>
           </section>}
           <section aria-labelledby="titulo-entrega-compra" className="rounded-card border border-border-strong bg-surface p-5">

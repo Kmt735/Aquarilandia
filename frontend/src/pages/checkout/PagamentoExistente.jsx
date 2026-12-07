@@ -36,7 +36,7 @@ export default function PagamentoExistente({ id }) {
       <h2 className="text-h2">Pagamento da compra {pedido.id}</h2>
       <p>{pedido.entrega.resumo}</p>
       <fieldset disabled={ocupado} className="space-y-3"><legend className="mb-3 font-bold">Forma de pagamento</legend>
-        {[['pix', 'Pix'], ['cartao', 'Cartão de crédito ou débito']].map(([valor, titulo]) => <label key={valor} className="flex min-h-14 items-center gap-3 rounded-card border border-border-control p-4"><input type="radio" className="size-5 accent-primary" name="pagamento-existente" checked={metodo === valor} onChange={() => { setMetodo(valor); salvar({ metodoPagamento: valor }); setErro(null) }} />{titulo}</label>)}
+        {[['pix', 'Pix'], ['cartao', 'Cartão']].map(([valor, titulo]) => <label key={valor} className="flex min-h-14 items-center gap-3 rounded-card border border-border-control p-4"><input type="radio" className="size-5 accent-primary" name="pagamento-existente" checked={metodo === valor} onChange={() => { setMetodo(valor); salvar({ metodoPagamento: valor }); setErro(null) }} />{titulo}</label>)}
       </fieldset>
       <p>A confirmação do pagamento é feita pela AbacatePay. Os dados do cartão são informados na página de pagamento.</p>
       {erro && <Aviso tipo="erro" role="alert">{erro}</Aviso>}

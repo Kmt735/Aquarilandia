@@ -86,7 +86,7 @@ function NovoPagamento() {
         <p className="rounded-card border border-border-strong bg-surface p-5">{entrega.resumo}</p>
         <fieldset disabled={enviando} className="grid gap-3 sm:grid-cols-2">
           <legend className="mb-3 font-semibold">Forma de pagamento</legend>
-          {[['pix', 'Pix', 'QR code ou código copia e cola.'], ['cartao', 'Cartão de crédito ou débito', 'Pagamento na página segura da AbacatePay.']].map(([valor, titulo, descricao]) => <label key={valor} className={`flex cursor-pointer items-start gap-3 rounded-card border p-4 ${metodo === valor ? 'border-primary bg-primary-soft' : 'border-border-control bg-surface'}`}>
+          {[['pix', 'Pix', 'QR code ou código copia e cola.'], ['cartao', 'Cartão', 'Pagamento na página segura da AbacatePay.']].map(([valor, titulo, descricao]) => <label key={valor} className={`flex cursor-pointer items-start gap-3 rounded-card border p-4 ${metodo === valor ? 'border-primary bg-primary-soft' : 'border-border-control bg-surface'}`}>
             <input className="mt-1 size-5 shrink-0 accent-primary" type="radio" name="metodo-pagamento" value={valor} checked={metodo === valor} onChange={() => { setMetodo(valor); salvar({ metodoPagamento: valor }); setErro(null) }} />
             <span><span className="block font-bold">{titulo}</span><span className="mt-1 block text-sm text-text-muted">{descricao}</span></span>
           </label>)}
@@ -97,7 +97,7 @@ function NovoPagamento() {
         {metodo === 'pix' && pix && <PagamentoPix key={pix.pagamentoId} pix={pix} pedidoId={pedido.id} />}
         {metodo === 'cartao' && cartao && <section className="rounded-card border border-border-strong bg-surface p-5" aria-label="Pagamento com cartão">
           <h3 className="text-h3">Cartão da compra {pedido.id}</h3>
-          <p className="mt-2">Continue na AbacatePay para informar os dados do cartão e concluir o pagamento. Crédito e débito são escolhidos conforme as opções disponíveis na página de pagamento.</p>
+          <p className="mt-2">Continue na AbacatePay para informar os dados do cartão e concluir o pagamento.</p>
           <p className="mt-3 text-sm text-text-muted">Seu pedido fica reservado até {new Date(cartao.expiraEm).toLocaleString('pt-BR')}.</p>
         </section>}
         <Link className="font-semibold underline" to={urlEtapaCheckout('entrega')}>Alterar entrega</Link>

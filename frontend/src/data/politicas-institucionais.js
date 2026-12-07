@@ -108,7 +108,7 @@ export const politicasInstitucionais = {
         titulo: '4. Pedido e pagamento',
         blocos: [
           'Revise os itens, quantidades, endereço ou unidade de retirada, frete e valor total apresentados na finalização. O sistema confere os preços e o estoque ao criar o pedido. Alterações identificadas antes da conclusão serão informadas para nova conferência.',
-          'O pagamento pode ser feito por Pix ou por cartão de crédito ou débito, conforme as opções disponíveis na finalização. As cobranças são processadas pela AbacatePay. A criação do pedido ou o retorno da página de pagamento não equivalem à aprovação: acompanhe a situação em Minha conta › Minhas compras.',
+          'O pagamento pode ser feito por Pix ou por cartão, conforme as opções disponíveis na finalização. As cobranças são processadas pela AbacatePay. A criação do pedido ou o retorno da página de pagamento não equivalem à aprovação: acompanhe a situação em Minha conta › Minhas compras.',
           'Observe o prazo de pagamento informado na cobrança. Pedidos não pagos podem expirar e liberar o estoque reservado. Se houver pagamento sem a confirmação correspondente no site, entre em contato com o número do pedido.',
         ],
       },
