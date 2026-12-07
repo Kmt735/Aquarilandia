@@ -3,6 +3,7 @@
 export const politicasComerciais = {
   entrega: {
     titulo: 'Política de entrega',
+    provisoria: false,
     introducao: 'A Aquarilândia realiza vendas para todo o território nacional, oferecendo diferentes modalidades de entrega para atender nossos clientes com praticidade e segurança.',
     secoes: [
       {
@@ -68,6 +69,7 @@ export const politicasComerciais = {
   },
   trocas: {
     titulo: 'Política de trocas e devoluções',
+    provisoria: false,
     introducao: 'A Aquarilândia busca oferecer produtos de qualidade e uma experiência de compra segura e transparente. Esta política estabelece as condições para trocas, devoluções e atendimento de produtos adquiridos em nossa loja virtual.',
     secoes: [
       {
@@ -116,6 +118,7 @@ export const politicasComerciais = {
   },
   frete: {
     titulo: 'Política de frete',
+    provisoria: false,
     introducao: 'A Aquarilândia oferece diferentes modalidades de envio para atender clientes de todo o Brasil.',
     secoes: [
       {
