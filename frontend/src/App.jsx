@@ -83,7 +83,7 @@ export default function App() {
                     <Route path={ROTAS.perguntas} element={<PerguntasFrequentesPage />} />
                     <Route path={`${ROTAS.politicas}/:tipo`} element={<PoliticaPage />} />
                     <Route path={ROTAS.creditosImagens} element={<CreditosImagensPage />} />
-                    <Route path={ROTAS.avaliacoes} element={<AvaliacoesSitePage />} />
+                    <Route path={ROTAS.avaliacoes} element={<Navigate to={ROTAS.adminAvaliacoes} replace />} />
 
                     <Route path={ROTAS.entrar} element={<EntrarPage />} />
                     <Route path={ROTAS.criarConta} element={<CriarContaPage />} />
@@ -104,6 +104,7 @@ export default function App() {
                     </Route>
                     <Route path={`${ROTAS.pagamento}/:resultado`} element={<RetornoPagamentoPage />} />
                    <Route path={ROTAS.admin} element={<AdminLayout />}>
+                    <Route path="avaliacoes" element={<AvaliacoesSitePage />} />
                     <Route path="pedidos" element={<AdminPedidosPage />} />
                     <Route path="pedidos/:id" element={<AdminPedidoDetalhePage />} />
                    <Route index element={<AdminInicioPage />} />

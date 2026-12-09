@@ -26,7 +26,7 @@ export const politicasInstitucionais = {
             'Endereços e compras: endereço informado, produtos, quantidades, valores, modalidade de entrega ou unidade de retirada e histórico de pedidos.',
             'Pagamentos: identificadores de cobranças, valores, situação do pagamento e informações necessárias para conciliar pagamentos, cancelamentos e reembolsos.',
             'Acesso e segurança: endereço IP, informações do navegador, datas e registros de acesso e de sessão.',
-            'Atendimento: informações que você encaminhar ao entrar em contato com a loja.',
+            'Atendimento e avaliações: informações encaminhadas ao falar com a loja, notas e comentários enviados nos formulários de avaliação.',
           ] },
           'O pagamento por cartão é preenchido na página da AbacatePay. O site da Aquarilândia não recebe nem armazena o número completo ou o código de segurança do cartão.',
         ],
@@ -57,7 +57,7 @@ export const politicasInstitucionais = {
         titulo: '5. Cookies e armazenamento no navegador',
         blocos: [
           'O site utiliza um cookie de sessão para manter sua autenticação. Em produção, ele é transmitido por conexão HTTPS e não fica disponível para leitura pelo JavaScript da página.',
-          'Também utilizamos armazenamento no navegador para manter o carrinho, a preferência de tema, escolhas do montador de aquário, progresso dos guias e informações de funcionamento da interface. As avaliações disponíveis atualmente ficam salvas no próprio navegador e não são publicadas para os demais visitantes.',
+          'Também utilizamos armazenamento no navegador para manter o carrinho, a preferência de tema, escolhas do montador de aquário, progresso dos guias e informações de funcionamento da interface. Os lembretes de avaliação ficam no navegador. O feedback sobre o site é enviado à loja para consulta privada. Avaliações de produtos são vinculadas à conta e a uma compra entregue e podem ser publicadas, após moderação, com a nota, o nome de exibição e o comentário. Não inclua dados pessoais de terceiros ou dados de pagamento no comentário.',
           'Você pode remover esses registros nas configurações do navegador. Isso pode encerrar o acesso à conta, apagar o carrinho e remover preferências salvas. Serviços externos acessados pelo site podem utilizar tecnologias próprias, descritas em suas políticas.',
         ],
       },

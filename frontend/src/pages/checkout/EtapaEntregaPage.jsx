@@ -124,7 +124,7 @@ export default function EtapaEntregaPage() {
                           {frete.carregando && 'Calculando frete…'}
                           {opcaoEntrega && opcaoEntrega.disponivel && (
                             <>
-                              Frete: <strong>{opcaoEntrega.valor == null ? 'a definir com a loja' : formatarPreco(opcaoEntrega.valor)}</strong>
+                              Frete: <strong>{opcaoEntrega.valor == null ? 'Consulte a loja' : formatarPreco(opcaoEntrega.valor)}</strong>
                               {opcaoEntrega.prazo && ` · prazo ${opcaoEntrega.prazo}`}
                             </>
                           )}

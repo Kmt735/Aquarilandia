@@ -27,6 +27,9 @@ export default function BuilderSummary({
         <h2 id={idTitulo} className="text-h3">Sua lista</h2>
         <p className="text-pequeno text-text-muted">{qtdItens ? plural(qtdItens, 'item', 'itens') : 'Nenhum item ainda'}</p>
       </div>
+      <Aviso tipo="info" titulo="Estimativas para planejamento">
+        As sugestões de lotação, equipamentos e substrato são estimativas. Confirme a montagem com a equipe da Aquarilândia antes de comprar ou introduzir animais; a ferramenta não garante compatibilidade entre todas as espécies.
+      </Aviso>
 
       <div className="flex flex-col gap-4">
         {etapas.map((etapa, i) => {

@@ -16,6 +16,7 @@ const ABAS = [
   { id: 'estoque', to: ROTAS.adminEstoque, rotulo: 'Estoque' },
   { id: 'orcamentos', to: ROTAS.adminOrcamentos, rotulo: 'Orçamentos' },
   { id: 'clientes', to: ROTAS.adminClientes, rotulo: 'Clientes' },
+  { id: 'avaliacoes', to: ROTAS.adminAvaliacoes, rotulo: 'Avaliações' },
 ]
 
 // Área do administrador. Esta tela só esconde o painel de quem não é admin:

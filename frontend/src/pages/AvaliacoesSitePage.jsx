@@ -1,4 +1,4 @@
-import { MessageSquareHeart, Star, Trash2 } from 'lucide-react'
+import { MessageSquareHeart, Star } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import Button from '../components/atoms/Button'
 import EstrelasExibicao from '../components/atoms/EstrelasExibicao'
@@ -9,7 +9,8 @@ import EmptyState from '../components/molecules/EmptyState'
 import PageTemplate from '../components/templates/PageTemplate'
 import { ENCONTROU, MOTIVOS_VISITA, ROTULO_NOTA } from '../data/avaliacao-site'
 import useUI from '../hooks/useUI'
-import { apagarAvaliacoesLocais, listarAvaliacoes, resumirAvaliacoes } from '../services/avaliacoes'
+import { listarAvaliacoes, resumirAvaliacoes } from '../services/avaliacoes'
+import ModeracaoAvaliacoes from './admin/ModeracaoAvaliacoes'
 import { ROTAS } from '../utils/rotas'
 
 const rotuloDe = (opcoes, v) => opcoes.find(([valor]) => valor === v)?.[1]
@@ -17,17 +18,17 @@ const ORIGEM = { aba: 'Aba lateral', rodape: 'Rodapé', 'pos-compra': 'Depois da
 const numero = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 })
 const data = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
-// Página escondida (fora do menu e do rodapé) para mostrar as respostas na apresentação.
-// Lê só o que foi salvo NESTE navegador até a integração com o backend/Google Form (services/avaliacoes.js).
+// Feedback privado de visitantes; o acesso é protegido pelo layout e pela API de admin.
 export default function AvaliacoesSitePage() {
   const [lista, setLista] = useState(null)
+  const [erro, setErro] = useState(null)
   const { painel, abrirAvaliacao } = useUI()
 
   // Recarrega ao abrir a página e sempre que o painel de avaliação fecha (para ver a resposta nova na hora)
   useEffect(() => {
     if (painel === 'avaliacao') return
     let ativo = true
-    listarAvaliacoes().then((l) => ativo && setLista(l))
+    listarAvaliacoes().then((l) => { if (ativo) {setLista(l);setErro(null)} }).catch((e) => ativo && setErro(e.message))
     return () => {
       ativo = false
     }
@@ -41,12 +42,6 @@ export default function AvaliacoesSitePage() {
     return () => meta.remove()
   }, [])
 
-  const apagar = () => {
-    if (!window.confirm('Apagar todas as avaliações salvas neste navegador? Isso não pode ser desfeito.')) return
-    apagarAvaliacoesLocais()
-    setLista([])
-  }
-
   return (
     <PageTemplate
       eyebrow="Uso interno"
@@ -55,9 +50,9 @@ export default function AvaliacoesSitePage() {
       trilha={[{ rotulo: 'Início', to: ROTAS.inicio }, { rotulo: 'Avaliações do site' }]}
     >
       <div className="mx-auto max-w-[1000px] space-y-8 px-4 py-10 sm:px-6">
-        <Aviso tipo="aviso" titulo="Protótipo">
-          As respostas ficam guardadas só neste navegador. Quando o site for ligado ao backend (ou a um Google Form), esta página passa a mostrar as respostas de todos os visitantes.
-        </Aviso>
+        <ModeracaoAvaliacoes />
+        <Aviso tipo="info">Feedback privado do site: últimas 100 respostas recebidas. Estes comentários são visíveis somente para administradores.</Aviso>
+        {erro && <Aviso tipo="erro" role="alert">{erro}</Aviso>}
 
         {lista === null ? (
           <div className="grid gap-4 sm:grid-cols-3" aria-busy="true">
@@ -70,19 +65,19 @@ export default function AvaliacoesSitePage() {
           <EmptyState
             icone={<MessageSquareHeart aria-hidden="true" />}
             titulo="Nenhuma avaliação ainda"
-            acoes={<Button onClick={() => abrirAvaliacao('aba')}>Fazer uma avaliação de teste</Button>}
+            acoes={<Button onClick={() => abrirAvaliacao('aba')}>Avaliar o site</Button>}
           >
             Quando alguém usar o botão “Avalie o site”, as respostas aparecem aqui.
           </EmptyState>
         ) : (
-          <Resumo lista={lista} onApagar={apagar} />
+          <Resumo lista={lista} />
         )}
       </div>
     </PageTemplate>
   )
 }
 
-function Resumo({ lista, onApagar }) {
+function Resumo({ lista }) {
   const r = resumirAvaliacoes(lista)
   const cartao = 'rounded-xl border border-border-strong bg-surface p-5'
 
@@ -158,12 +153,7 @@ function Resumo({ lista, onApagar }) {
         )}
       </section>
 
-      <div className="flex justify-end">
-        <Button variant="secundario" onClick={onApagar}>
-          <Trash2 aria-hidden="true" />
-          Apagar respostas deste navegador
-        </Button>
-      </div>
+
     </>
   )
 }

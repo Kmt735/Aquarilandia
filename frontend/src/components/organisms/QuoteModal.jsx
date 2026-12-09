@@ -44,7 +44,7 @@ export default function QuoteModal() {
             <CircleCheck aria-hidden="true" className="mx-auto mb-3 size-12 text-success-text" />
             <p className="mb-1 font-display text-h4 font-extrabold">Recebemos seu pedido, {valores.nome.trim().split(' ')[0]}!</p>
             <p className="mb-6 text-corpo text-text-muted">
-              Orçamento de <strong className="text-foreground">{valores.servico.toLowerCase()}</strong>. A resposta chega no WhatsApp {valores.telefone}. Prazo de resposta: a definir com a loja.
+              Orçamento de <strong className="text-foreground">{valores.servico.toLowerCase()}</strong>. A loja entrará em contato pelo WhatsApp {valores.telefone} para combinar os detalhes do atendimento.
             </p>
             <Button onClick={fecharPaineis}>Fechar</Button>
           </div>

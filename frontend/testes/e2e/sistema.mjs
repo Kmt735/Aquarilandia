@@ -42,7 +42,7 @@ export const test = base.extend({
       for (let n = 1; n <= 11; n++) await inserir(`Aquário Paginação ${String(n).padStart(2, '0')}`, 'aquarios', 5000 + n)
       await cliente.query("INSERT INTO categorias (nome,slug) VALUES ('Categoria API nova','categoria-api-nova')")
       for (const arquivo of ['15_orcamentos.sql', '21_vendas_idempotencia.sql', '22_pagamentos_estorno.sql',
-        '30_estoque.sql', '31_estoque_vendas.sql', '32_produto_imagem.sql', '33_estoque_consultas.sql', '34_pagamentos_reconciliacao.sql', '36_pagamentos_cartao.sql']) {
+        '30_estoque.sql', '31_estoque_vendas.sql', '32_produto_imagem.sql', '33_estoque_consultas.sql', '34_pagamentos_reconciliacao.sql', '36_pagamentos_cartao.sql', '37_avaliacoes.sql']) {
         await cliente.query(await readFile(new URL(`../../../backend/db/init/${arquivo}`, import.meta.url), 'utf8'))
       }
       const url = new URL(process.env.TEST_DATABASE_URL)

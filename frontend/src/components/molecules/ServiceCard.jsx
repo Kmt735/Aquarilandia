@@ -2,7 +2,6 @@ import { CalendarClock, Receipt } from 'lucide-react'
 import { Link } from 'react-router'
 import Button from '../atoms/Button'
 import { iconeServico } from '@/lib/icones'
-import { A_DEFINIR } from '../../data/loja'
 import { ROTAS } from '../../utils/rotas'
 
 // Serviço: ícone, descrição, referência de valor/prazo (item 36) e o CTA primário "Solicitar orçamento" (item 4)
@@ -36,7 +35,7 @@ export default function ServiceCard({ servico, onOrcamento, compacto = false, ni
           <div className="flex items-center gap-2">
             <CalendarClock aria-hidden="true" className="size-4 text-primary-text" />
             <dt className="text-text-muted">Prazo médio:</dt>
-            <dd className="font-semibold">{servico.prazo ?? A_DEFINIR}</dd>
+            <dd className="font-semibold">{servico.prazo ?? 'Prazo informado no orçamento'}</dd>
           </div>
         </dl>
       )}

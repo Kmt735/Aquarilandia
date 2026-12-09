@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { avaliacoesRoutes } from '../modulos/avaliacoes/avaliacoes.routes.js'
 import { db } from '../config/db.js'
 import { catalogoRoutes } from './catalogo.routes.js'
 import { orcamentoRoutes } from '../modulos/orcamentos/orcamento.routes.js'
@@ -31,6 +32,7 @@ routes.get('/health', async (_req, res) => {
 })
 routes.use('/', catalogoRoutes)
 routes.use('/orcamentos', orcamentoRoutes)
+routes.use('/avaliacoes', avaliacoesRoutes)
 routes.use('/auth', authRoutes)
 routes.use('/clientes', clienteRoutes)
 routes.use('/frete', freteRoutes)

@@ -5,7 +5,7 @@ import { formatarPreco } from '../../utils/format'
 // Resumo de valores, usado no checkout e no detalhe da compra (item 31 · decisão com tudo visível)
 export default function ResumoPedido({ itens, frete, titulo = 'Resumo', children, subtotalCentavos, totalCentavos }) {
   const subtotal = (subtotalCentavos ?? subtotalEmCentavos(itens)) / 100
-  const freteTexto = frete === undefined ? 'calculado na entrega' : frete === null ? 'a definir com a loja' : frete === 0 ? 'Grátis' : formatarPreco(frete)
+  const freteTexto = frete === undefined ? 'calculado na finalização' : frete === null ? 'Consulte a loja' : frete === 0 ? 'Grátis' : formatarPreco(frete)
   const total = totalCentavos === undefined ? subtotal + (frete ?? 0) : totalCentavos / 100
 
   return (

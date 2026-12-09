@@ -439,3 +439,31 @@ CADDY_BIN=/caminho/para/caddy node --test testes/homologacao/logs-caddy.test.mjs
 O teste adapta o `Caddyfile` real para HTTP local, substitui somente o upstream por um servidor de fixture e usa
 diretórios temporários. Verifica respostas 200/500, encaminhamento de headers e ausência dos segredos fictícios
 nos logs. Não acessa banco, gateway ou configuração de um Caddy em execução.
+
+## Avaliações persistidas — atualização de 09/12/2026
+
+Antes de subir a aplicação com avaliações, aplicar `db/init/37_avaliacoes.sql` no banco
+existente. A migração é aditiva, transacional e reaplicável, com lock timeout de 5 segundos.
+Não altera pedidos, pagamentos ou saldos. Fazer o backup local antes da migração.
+
+Na VPS, a partir de `~/Aquarilandia/backend` (sem imprimir variáveis ou credenciais):
+
+```bash
+sudo /usr/local/sbin/aquarilandia-backup
+sudo docker compose --env-file .env.producao -f docker-compose.prod.yml exec -T db psql -U aquarilandia -d aquarilandia -v ON_ERROR_STOP=1 < db/init/37_avaliacoes.sql
+sudo docker compose --env-file .env.producao -f docker-compose.prod.yml up -d --build --no-deps app
+```
+
+A dona acessa **Admin → Avaliações**. O feedback do site é privado; somente a criação é
+pública e limitada por IP. A listagem privada mostra as últimas 100 respostas. Não coletar
+segredos ou dados de pagamento nos comentários. Os lembretes do convite ficam no navegador.
+Avaliações antigas do protótipo não são importadas do armazenamento local.
+
+Avaliações de produtos exigem sessão e compra entregue do produto. Cada conta pode avaliar
+cada produto uma vez. O envio começa pendente, independentemente de campos extras do cliente.
+A dona publica ou oculta no painel. A leitura pública mostra somente avaliações aprovadas,
+sem e-mail ou identificador do comprador. A consulta da própria avaliação é autenticada.
+Anonimizar a conta oculta e limpa seus comentários/nome, mediante gatilho da migração.
+
+As recomendações de montagem continuam estimativas e exibem orientação para confirmação
+com a equipe. A mudança não constitui validação técnica das regras de aquarismo pela loja.

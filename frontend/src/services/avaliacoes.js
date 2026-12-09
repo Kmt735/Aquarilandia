@@ -1,13 +1,7 @@
-// Avaliação do site (feedback de navegação, NÃO avaliação de produto).
-//
-// TODO INTEGRAÇÃO: hoje as respostas ficam só no localStorage DESTE navegador (protótipo).
-// Para coletar de verdade, troque o corpo de `enviarAvaliacao` e `listarAvaliacoes` por uma destas opções:
-//   a) backend: POST /api/avaliacoes-site e GET /api/avaliacoes-site (rota ainda não existe), via requisitarApi;
-//   b) Google Forms: POST para https://docs.google.com/forms/d/e/<ID>/formResponse com os campos entry.<n>
-//      (mode: 'no-cors'); a leitura passa a ser a planilha de respostas do formulário.
-// Os componentes não precisam mudar: eles só chamam as funções abaixo.
-import { CHAVE_AVALIACOES, LEMBRETE_EXEMPLO } from '../mocks/avaliacoes.js'
-import { ErroApi, simularRede } from './http.js'
+// Feedback privado do site persistido na API. Só os lembretes ficam neste navegador.
+import { LEMBRETE_EXEMPLO } from '../mocks/avaliacoes.js'
+import { requisitarApi } from './api.js'
+import { ErroApi } from './http.js'
 import { ENCONTROU, LIMITE_COMENTARIO, MOTIVOS_VISITA, NOTAS } from '../data/avaliacao-site.js'
 
 const CHAVE_LEMBRETE = 'aquarilandia-avaliacao-lembrete'
@@ -49,28 +43,16 @@ export function montarAvaliacao({ nota, motivo, encontrou, comentario, origem, p
 }
 
 export async function enviarAvaliacao(dados) {
-  const avaliacao = montarAvaliacao(dados)
-  await simularRede(400)
-  const lista = ler(CHAVE_AVALIACOES, [])
-  gravar(CHAVE_AVALIACOES, [...(Array.isArray(lista) ? lista : []), avaliacao])
+  const normalizada = montarAvaliacao(dados)
+  const { id, criadaEm, ...corpo } = normalizada
+  void id; void criadaEm
+  if (corpo.pagina) corpo.pagina = corpo.pagina.split(/[?#]/)[0]
+  const avaliacao = await requisitarApi('/avaliacoes/site', { metodo: 'POST', corpo })
   registrarEnvio()
   return avaliacao
 }
 
-export async function listarAvaliacoes() {
-  await simularRede(250)
-  const lista = ler(CHAVE_AVALIACOES, [])
-  return Array.isArray(lista) ? lista.filter((a) => NOTAS.includes(a?.nota)) : []
-}
-
-export function apagarAvaliacoesLocais() {
-  try {
-    localStorage.removeItem(CHAVE_AVALIACOES)
-    localStorage.removeItem(CHAVE_LEMBRETE)
-  } catch {
-    // nada a apagar
-  }
-}
+export const listarAvaliacoes = () => requisitarApi('/avaliacoes/site')
 
 // Resumo para a página /avaliacoes: média, total, distribuição e contagem das outras perguntas
 export function resumirAvaliacoes(lista) {

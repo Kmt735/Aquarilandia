@@ -1,5 +1,7 @@
 import { CircleCheck, MessageSquareText, PenLine } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
+import { ROTAS } from '../../utils/rotas'
 import { Label } from '@/components/ui/label'
 import Button from '../atoms/Button'
 import EstrelasExibicao from '../atoms/EstrelasExibicao'
@@ -20,6 +22,7 @@ const POR_PAGINA = 5
 // Seção "Avaliações" da página do produto/peixe: resumo (média + distribuição), formulário inline
 // (abre no botão, divulgação progressiva) e lista das avaliações, mais recentes primeiro.
 export default function AvaliacoesProduto({ nomeItem, avaliacoes }) {
+  const { usuario } = useAuth()
   const { lista, resumo, carregando, erro, recarregar, enviar, jaAvaliou } = avaliacoes
   const [aberto, setAberto] = useState(false)
   const [agradecer, setAgradecer] = useState(false)
@@ -47,7 +50,7 @@ export default function AvaliacoesProduto({ nomeItem, avaliacoes }) {
         Avaliações
       </h2>
       <p className="mb-5 text-pequeno text-text-muted">
-        Opiniões de quem visitou o site sobre {nomeItem}. A loja ainda não confere se a pessoa comprou o item.
+        Avaliações de clientes que receberam uma compra com {nomeItem}, publicadas após aprovação da loja.
       </p>
 
       {carregando ? (
@@ -91,13 +94,14 @@ export default function AvaliacoesProduto({ nomeItem, avaliacoes }) {
               {agradecer ? (
                 <p ref={obrigadoRef} tabIndex={-1} className="flex items-start gap-2 text-pequeno font-semibold text-foreground outline-none">
                   <CircleCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success-text" />
-                  Obrigado! Sua avaliação foi publicada.
+                  Obrigado! Sua avaliação foi enviada e aguarda aprovação da loja.
                 </p>
               ) : jaAvaliou ? (
-                <p className="text-pequeno text-text-muted">Você já avaliou este item.</p>
+                <p className="text-pequeno text-text-muted">Você já enviou uma avaliação para este item.</p>
               ) : null}
             </div>
-            {!jaAvaliou && !aberto && (
+            {!usuario && <Link to={ROTAS.entrar} className="font-semibold underline">Entre na sua conta para avaliar uma compra recebida.</Link>}
+            {usuario && !jaAvaliou && !aberto && (
               <Button ref={botaoRef} variant="secundario" largo onClick={() => { setFocarApos(null); setAberto(true) }}>
                 <PenLine aria-hidden="true" />
                 Avaliar este item
@@ -127,7 +131,7 @@ export default function AvaliacoesProduto({ nomeItem, avaliacoes }) {
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <EstrelasExibicao nota={a.nota} className="size-4" />
                         <span className="text-pequeno font-bold text-foreground">
-                          {a.nota} de 5<span className="sr-only">, {ROTULO_NOTA[a.nota]}</span>
+                          {a.nota} de 5<span className="sr-only">, {ROTULO_NOTA[a.nota]}</span>{a.compraVerificada && <span className="ml-2 text-legenda">Compra verificada</span>}
                         </span>
                       </div>
                       {a.comentario && <p className="mt-2 text-corpo whitespace-pre-line text-foreground">{a.comentario}</p>}
