@@ -162,17 +162,17 @@ function CalculoFrete({ linhas }) {
         {estado.resultado && (
           <ul className="mt-3 flex flex-col gap-2 text-pequeno">
             {estado.resultado.opcoes.map((o) => (
-              <li key={o.id} className={`rounded-lg px-3 py-2 ${o.disponivel ? 'bg-surface-tint' : 'bg-danger-soft'}`}>
+              <li key={o.servicoFreteId ?? o.id} className={`rounded-lg px-3 py-2 ${o.disponivel ? 'bg-surface-tint' : 'bg-danger-soft'}`}>
                 <div className="flex justify-between gap-2 font-semibold">
-                  <span>{o.rotulo}</span>
-                  <span>{o.disponivel ? (o.valor == null ? 'a definir' : o.valor === 0 ? 'Grátis' : formatarPreco(o.valor)) : 'Indisponível'}</span>
+                  <span>{o.nome ?? 'Entrega'}</span>
+                  <span>{o.disponivel ? (o.valor == null ? 'Consulte a loja' : o.valor === 0 ? 'Grátis' : formatarPreco(o.valor)) : 'Indisponível'}</span>
                 </div>
                 {o.prazo && <p className="text-legenda text-text-muted">Prazo: {o.prazo}</p>}
                 {o.pendente && <p className="text-legenda text-text-muted">{o.pendente}</p>}
                 {o.motivo && <p className="mt-1 text-legenda text-foreground">{o.motivo}</p>}
               </li>
             ))}
-            <li className="text-legenda text-text-muted">Valores provisórios de exemplo, até a loja confirmar.</li>
+            <li className="text-legenda text-text-muted">O frete será conferido na finalização conforme os produtos e o endereço de entrega.</li>
           </ul>
         )}
       </div>
