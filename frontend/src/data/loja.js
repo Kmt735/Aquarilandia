@@ -10,7 +10,7 @@ export const unidades = [
     id: 'centro',
     unidade: 'Centro',
     linhas: ['Rua Antônio Rocha, 27', 'Centro · São João del Rei/MG'],
-    horario: null,
+    horario: '9h às 18h',
     mapaUrl:
       'https://www.google.com/maps/place/Aquaril%C3%A2ndia/@-21.1324225,-44.2587924,17z/data=!3m1!4b1!4m6!3m5!1s0xa1c88596df8fb1:0xe9529c471598d2b3!8m2!3d-21.1324225!4d-44.2562175!16s%2Fg%2F1th600p_?entry=ttu&g_ep=EgoyMDI2MTAxMy4wIKXMDSoASAFQAw%3D%3D',
   },
@@ -18,7 +18,7 @@ export const unidades = [
     id: 'matosinhos',
     unidade: 'Matosinhos',
     linhas: ['Avenida Josué de Queiroz, 518', 'São João del Rei/MG'],
-    horario: null,
+    horario: '9h às 18h',
     mapaUrl:
       'https://www.google.com/maps/search/?api=1&query=Aquaril%C3%A2ndia%20Matosinhos%20Avenida%20Josu%C3%A9%20de%20Queiroz%20518%20S%C3%A3o%20Jo%C3%A3o%20del-Rei%20MG',
   },
