@@ -24,7 +24,7 @@ export interface ItemPedido {
 }
 
 // Cotação (#28): retirada ou CEP. Venda (#30): retirada ou um endereço salvo do cliente
-export type EntregaCotacao = { retirada: true } | { retirada: false; cep: string; servicoFreteId?: string }
+export type EntregaCotacao = { retirada: true } | { retirada: false; cep: string; bairro?: string; servicoFreteId?: string }
 export type EntregaVenda = { retirada: true; unidadeRetirada: UnidadeRetiradaId } | { retirada: false; enderecoId: number; servicoFreteId?: string }
 
 // O body da venda já validado: itens somados, entrega e o total que a cotação mostrou (só para conferir)

@@ -96,7 +96,7 @@ function freteDaVenda(
       if (!destino) throw new AppError('Valide o endereço novamente.', 409)
       conferirEndereco(destino, endereco)
     }
-    return resolverEntrega({ retirada: endereco === null, cep: endereco?.cep, subtotal, municipioIbge: destino?.municipioIbge, servicoFreteId,
+    return resolverEntrega({ retirada: endereco === null, cep: endereco?.cep, bairro: endereco?.bairro, bairroCep: destino?.bairro, subtotal, municipioIbge: destino?.municipioIbge, servicoFreteId,
       itens: linhas.map((l) => ({...l,logistica:logistica.get(l.produtoId)})) })
   } catch (err) {
     if (err instanceof AppError && err.statusCode === 422 && err.detalhes?.cep) {

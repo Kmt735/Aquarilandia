@@ -212,4 +212,6 @@ export const env = {
   permitirSimulacaoPix,
   freteTabelaJson: opcional('FRETE_TABELA_JSON'),
   freteTransporteJson: opcional('FRETE_TRANSPORTE_JSON'),
+  // Tabela local aprovada: ativa por padrão em produção, opcional nos testes/desenvolvimento.
+  freteLocalAtivo: opcional('FRETE_LOCAL_ATIVO') === undefined ? nodeEnv === 'production' : lerBooleana('FRETE_LOCAL_ATIVO'),
 }

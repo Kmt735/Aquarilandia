@@ -1,6 +1,6 @@
 import { AppError } from '../../utils/AppError.js'
 
-export interface DestinoCep { cep: string; cidade: string; uf: string; municipioIbge: string }
+export interface DestinoCep { cep: string; cidade: string; uf: string; municipioIbge: string; bairro?: string }
 const cache = new Map<string, { destino: DestinoCep; vence: number }>()
 const emCurso = new Map<string, Promise<DestinoCep>>()
 const normalizar = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '')
@@ -28,7 +28,8 @@ async function consultar(cep: string): Promise<DestinoCep> {
       || typeof dados.ibge !== 'string' || !/^\d{7}$/.test(dados.ibge)) {
       throw new AppError('Não foi possível validar o CEP agora. Tente novamente.', 503)
     }
-    const destino = { cep, cidade: dados.localidade.trim(), uf: dados.uf, municipioIbge: dados.ibge }
+    const destino = { cep, cidade: dados.localidade.trim(), uf: dados.uf, municipioIbge: dados.ibge,
+      ...(typeof dados.bairro === 'string' && dados.bairro.trim() ? {bairro: dados.bairro.trim()} : {}) }
     if (cache.size >= 1000) cache.delete(cache.keys().next().value!)
     cache.set(cep, { destino, vence: Date.now() + 24 * 60 * 60 * 1000 })
     return destino

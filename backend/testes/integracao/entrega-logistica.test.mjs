@@ -104,4 +104,26 @@ describe('Unidade de retirada e transporte por embalagem — PostgreSQL real e t
     const r=await criar({itens:itens(peixe),retirada:true,unidadeRetirada:'matosinhos',totalEsperado:1000})
     assert.equal(r.status,201);assert.equal(r.corpo.frete,0);assert.equal(r.corpo.unidadeRetirada.id,'matosinhos')
   })
+  it('tabela local aprovada cota sem embalagem e recalcula pela tarifa do endereço salvo',async()=>{
+    const {env}=await import('../../src/config/env.ts')
+    const {cepService}=await import('../../src/modulos/vendas/cep.service.ts')
+    const anterior=env.freteLocalAtivo
+    try {
+      env.freteLocalAtivo=true
+      mock.method(cepService,'consultar',async(cep)=>({cep,cidade:'São João del Rei',uf:'MG',municipioIbge:'3162500',bairro:'Centro'}))
+      const id=await criarProduto('acessorios') // Sem peso ou dimensões cadastrados.
+      const destino=(await c.query("INSERT INTO enderecos_cliente(cliente_id,cep,logradouro,numero,bairro,cidade,uf) VALUES($1,'36307000','Rua Teste','10','Centro','São João del Rei','MG') RETURNING id",[cliente.id])).rows[0].id
+      const cotacao=await pedir('POST','/frete/calcular',{itens:itens(id),cep:'36307000',bairro:'Centro'},null)
+      assert.equal(cotacao.status,200);assert.equal(cotacao.corpo.frete,800);assert.equal(cotacao.corpo.total,1800)
+      assert.equal(cotacao.corpo.servicoFrete.id,'entrega-local')
+      assert.equal((await pedir('POST','/frete/calcular',{itens:itens(id),cep:'36307000',bairro:'Matosinhos'},null)).status,422)
+      const saldo=(await c.query('SELECT estoque FROM produtos WHERE id=$1',[id])).rows[0].estoque
+      const body={itens:itens(id),enderecoId:destino,servicoFreteId:'entrega-local'}
+      assert.equal((await criar({...body,totalEsperado:1700,frete:700,bairro:'Matosinhos'})).status,409)
+      assert.equal((await c.query('SELECT estoque FROM produtos WHERE id=$1',[id])).rows[0].estoque,saldo)
+      const venda=await criar({...body,totalEsperado:1800,frete:0,bairro:'Matosinhos'})
+      assert.equal(venda.status,201,JSON.stringify(venda.corpo));assert.equal(venda.corpo.frete,800)
+      assert.equal(venda.corpo.entrega.bairro,'Centro');assert.equal(venda.corpo.tipoEntrega,'propria')
+    } finally {env.freteLocalAtivo=anterior}
+  })
 })

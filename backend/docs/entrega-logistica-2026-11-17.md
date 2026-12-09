@@ -14,8 +14,19 @@ novos pedidos foram atualizados; snapshots históricos não são regravados.
 
 A loja informou entrega local em São João del-Rei, incluindo distritos e zona rural,
 de segunda a sexta, com estimativa de até dois dias úteis e tarifa por bairro/localidade.
-A tabela existente de entrega própria tem preço único por pedido; **ainda é necessário
-adaptar a seleção por localidade e obter os valores reais antes de habilitar**.
+Em 09/12/2026, o responsável enviou a tabela por bairro. As tarifas aprovadas estão em
+`src/modulos/vendas/frete.local.ts`, em centavos por pedido. Essa tabela fica ativa por
+padrão em produção (`FRETE_LOCAL_ATIVO=false` a desliga); em teste/desenvolvimento,
+a ativação é explícita. A entrega local não exige peso nem dimensões e usa prazo total
+de até dois dias úteis, com entregas de segunda a sexta.
+
+A consulta usa o município validado pelo ViaCEP e seu bairro, quando disponível. Se o
+CEP não informar bairro, usa o bairro declarado na cotação e o endereço salvo na criação
+da venda. Divergências entre bairro do CEP e endereço são recusadas. Acentos, caixa,
+Matozinhos/Matosinhos e Tijuco/Tejuco são normalizados; não há correspondência aproximada.
+Localidades desconhecidas, distritos e zona rural sem preço explícito continuam sem
+cotação automática. O preço nunca vem do navegador, e o total é recalculado antes da
+baixa de estoque. Não são criadas tarifas para localidades ausentes na tabela.
 
 Envios nacionais não possuem conta, contrato ou tabela definidos; peso e medidas das
 embalagens também não foram fornecidos. O cálculo nacional permanece indisponível em
@@ -25,7 +36,7 @@ O texto público não promete envio nacional disponível para todos os produtos.
 As seções abaixo documentam a implementação inicial e seu histórico de validação; a regra
 atual de novas retiradas prevalece sobre as referências antigas à escolha de duas unidades.
 
-Implementação local, sem deploy. A loja informou que ainda não há conta, contrato ou tabela de frete. O cálculo está implementado para **tarifas contratadas configuráveis**, sem depender de uma API externa. Não existe cotação online de Correios/transportadora nesta implementação. Não há preços comerciais inventados: até receber/configurar a tabela aprovada, entregas em produção respondem 503 e retirada continua disponível.
+Implementação local, sem deploy. A loja informou que ainda não há conta, contrato ou tabela de frete. O cálculo está implementado para **tarifas contratadas configuráveis**, sem depender de uma API externa. Não existe cotação online de Correios/transportadora nesta implementação. A tabela de transporte descrita abaixo permanece para envios convencionais; a entrega local agora segue a atualização comercial acima.
 
 ## Retirada
 

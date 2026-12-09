@@ -81,7 +81,7 @@ export const perguntasLoja = [
     pergunta: 'Posso retirar na loja?',
     resposta: `A retirada de compras online é gratuita e exclusiva na unidade Matosinhos. ${horarioRetirada}. ${orientacaoRetirada} Clientes de qualquer cidade podem retirar, inclusive pedidos com peixes.`,
   },
-  { grupo: 'Entrega', pergunta: 'Qual o prazo e o valor do frete?', resposta: 'O frete aparece no carrinho depois que você informa o CEP. Valores e prazos: a definir com a loja.', pendente: true },
+  { grupo: 'Entrega', pergunta: 'Qual o prazo e o valor do frete?', resposta: 'A entrega própria em São João del-Rei é calculada por bairro, conforme a tabela da loja, com prazo de até 2 dias úteis e entregas de segunda a sexta. Informe o CEP e o bairro no endereço. Localidades sem tarifa cadastrada dependem de confirmação pelo atendimento. A retirada em Matosinhos é gratuita.' },
   { grupo: 'Pagamento', pergunta: 'Quais as formas de pagamento?', resposta: 'Pix, com QR code e copia e cola no site, ou cartão na página de pagamento da AbacatePay.' },
   {
     grupo: 'Pagamento',

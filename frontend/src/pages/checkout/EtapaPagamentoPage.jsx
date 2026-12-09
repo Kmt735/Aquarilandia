@@ -33,7 +33,7 @@ function NovoPagamento() {
   const [pedido, setPedido] = useState(null)
   const tentativa = useRef(rascunho.compra)
   const entrega = rascunho.entrega
-  const assinatura = JSON.stringify([itensDaCompra(linhas), entrega?.tipo, entrega?.escolha, entrega?.cep, entrega?.unidadeRetirada, entrega?.servicoFreteId])
+  const assinatura = JSON.stringify([itensDaCompra(linhas), entrega?.tipo, entrega?.escolha, entrega?.cep, entrega?.bairro, entrega?.unidadeRetirada, entrega?.servicoFreteId])
   const { dados: cotacao, carregando, erro: erroCotacao, recarregar } = useConsulta(
     () => entrega ? cotarCompra(linhas, entrega) : Promise.resolve(null), [assinatura],
   )

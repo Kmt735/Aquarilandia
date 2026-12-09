@@ -119,7 +119,11 @@ export function lerEntrega(dados: Record<string, unknown>, modo: 'cep' | 'endere
     // Mesmo tratamento do cadastro de endereço: a máscara (36300-000) é tirada; sobra só número
     const cep = typeof destino === 'string' ? destino.replace(/\D/g, '') : ''
     if (!/^[0-9]{8}$/.test(cep)) throw new AppError(msgDadosInvalidos, 422, { cep: msgCep })
-    return { retirada: false, cep, ...(servicoFreteId ? {servicoFreteId} : {}) }
+    const bairro = dados.bairro
+    if (bairro !== undefined && (typeof bairro !== 'string' || bairro.trim().length > 120 || /[\x00-\x1f]/.test(bairro))) {
+      throw new AppError(msgDadosInvalidos, 422, { bairro: 'Informe um bairro válido.' })
+    }
+    return { retirada: false, cep, ...(typeof bairro === 'string' ? {bairro: bairro.trim()} : {}), ...(servicoFreteId ? {servicoFreteId} : {}) }
   }
   if (!ehIdValido(destino)) throw new AppError(msgDadosInvalidos, 422, { enderecoId: 'Endereço inválido.' })
   return { retirada: false, enderecoId: destino, ...(servicoFreteId ? {servicoFreteId} : {}) }

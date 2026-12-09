@@ -38,8 +38,8 @@ export default function EtapaEntregaPage() {
 
   // Recalcula o frete sempre que o endereço escolhido muda
   const { dados: freteResultado, carregando: freteCarregando } = useConsulta(
-    () => (enderecoEscolhido ? calcularFrete(enderecoEscolhido.cep, linhas) : Promise.resolve(null)),
-    [enderecoEscolhido?.id, enderecoEscolhido?.cep, linhas.map((l) => `${l.id}:${l.qtd}`).join()],
+    () => (enderecoEscolhido ? calcularFrete(enderecoEscolhido.cep, linhas, enderecoEscolhido.bairro) : Promise.resolve(null)),
+    [enderecoEscolhido?.id, enderecoEscolhido?.cep, enderecoEscolhido?.bairro, linhas.map((l) => `${l.id}:${l.qtd}`).join()],
   )
   const frete = { carregando: Boolean(enderecoEscolhido) && freteCarregando, resultado: freteResultado }
 
@@ -80,7 +80,7 @@ export default function EtapaEntregaPage() {
     const entrega =
       escolha === 'retirada'
         ? { tipo: 'retirada', escolha, unidadeRetirada, resumo: `Aquarilândia ${unidadesParaRetirada.find((u) => u.id === unidadeRetirada).unidade} · ${unidadesParaRetirada.find((u) => u.id === unidadeRetirada).linhas.join(' · ')}`, frete: 0 }
-        : { tipo: 'endereco', escolha, servicoFreteId:opcaoEntrega.servicoFreteId, cep: enderecoEscolhido.cep, resumo: textoEndereco(enderecoEscolhido), frete: opcaoEntrega?.valor ?? null, prazo: opcaoEntrega?.prazo ?? null }
+        : { tipo: 'endereco', escolha, servicoFreteId:opcaoEntrega.servicoFreteId, cep: enderecoEscolhido.cep, bairro: enderecoEscolhido.bairro, resumo: textoEndereco(enderecoEscolhido), frete: opcaoEntrega?.valor ?? null, prazo: opcaoEntrega?.prazo ?? null }
     salvar({ entrega })
     navigate(urlEtapaCheckout('pagamento'))
   }

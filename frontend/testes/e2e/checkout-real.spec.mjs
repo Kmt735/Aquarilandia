@@ -173,3 +173,31 @@ test('cartão reutiliza o checkout e confirma o pagamento pelo servidor', async 
   await sistema.confirmarPagamento(venda.id)
   await expect(page.getByRole('heading', { name: 'Pagamento aprovado!' })).toBeVisible()
 })
+
+test('entrega local usa bairro salvo, exibe dias úteis e inclui tarifa real no pedido', async ({ page, sistema }) => {
+  const { env } = await import('../../../backend/dist/config/env.js')
+  const anterior = env.freteLocalAtivo
+  try {
+    env.freteLocalAtivo = true
+    const email = `${randomUUID()}@local.example`, senha = 'SenhaLocalFixture123!'
+    const headers = { Origin: sistema.origem }
+    expect((await page.request.post('/api/auth/cadastro', { headers, data: { nome:'Cliente local', email, senha, telefone:'32999990000', aceiteTermos:true } })).status()).toBe(202)
+    expect((await page.request.post('/api/auth/login', { headers, data:{email,senha} })).status()).toBe(200)
+    expect((await page.request.post('/api/clientes/me/enderecos', { headers, data:{apelido:'Casa local',cep:'36307000',logradouro:'Rua Teste',numero:'10',bairro:'Matozinhos',cidade:'São João del Rei',uf:'MG',principal:true} })).status()).toBe(201)
+    await page.addInitScript((id)=>localStorage.setItem('aquarilandia-carrinho',JSON.stringify({versao:2,itens:[{id,qtd:1}]})),sistema.ids.peixe)
+    await page.goto('/checkout/entrega')
+    await expect(page.getByRole('combobox',{name:'Modalidade de entrega'})).toContainText('Matosinhos')
+    await expect(page.getByRole('combobox',{name:'Modalidade de entrega'})).toContainText('até 2 dias úteis')
+    await page.getByRole('button',{name:/Continuar para o pagamento/}).click()
+    const resposta=page.waitForResponse(r=>/\/api\/vendas$/.test(r.url()) && r.request().method()==='POST')
+    await page.getByRole('button',{name:/Gerar Pix de/}).click()
+    const criada=await resposta
+    expect(criada.status()).toBe(201)
+    const pedido=await criada.json()
+    expect(pedido.frete).toBe(700)
+    expect(pedido.total).toBe(4999+700)
+    expect(pedido.servicoFrete.id).toBe('entrega-local')
+    expect(pedido.tipoEntrega).toBe('propria')
+    await expect(page.getByLabel('Pix copia e cola')).toHaveValue(/PIX-FICTICIO/)
+  } finally {env.freteLocalAtivo=anterior}
+})
