@@ -92,6 +92,7 @@ test('admin com sessão real lista a compra e avança retirada somente após pag
     data: { itens: [{ produtoId: sistema.ids.aquario, quantidade: 1 }], retirada: true, unidadeRetirada: 'matosinhos', totalEsperado: preco } })
   expect(resposta.status()).toBe(201)
   const venda = await resposta.json()
+  const estoqueAposCompra = (await sistema.cliente.query('SELECT estoque FROM produtos WHERE id=$1', [sistema.ids.aquario])).rows[0].estoque
   expect((await page.request.post(`/api/vendas/${venda.id}/pagamentos`, { headers })).status()).toBe(201)
   const admin = (await sistema.cliente.query("INSERT INTO clientes (nome,email,senha_hash,papel) VALUES ('Admin E2E',$1,'hash-fixture','admin') RETURNING id", [`${randomUUID()}@admin.example`])).rows[0].id
   const token = randomUUID(), hash = createHash('sha256').update(token).digest('hex')
@@ -110,9 +111,18 @@ test('admin com sessão real lista a compra e avança retirada somente após pag
     const atualizacao = page.waitForResponse(r => r.url().endsWith(`/api/vendas/${venda.id}/status`) && r.request().method() === 'POST')
     await page.getByRole('button', { name: `Avançar para: ${nome}`, exact: true }).click()
     expect((await atualizacao).status()).toBe(200)
+    if (nome === 'Pronta para retirada na loja') {
+      await expect.poll(() => sistema.emails.find((m) => m.to.includes(email) && m.subject === `Seu pedido está pronto para retirada — pedido #${venda.id}`)?.text ?? '').toContain('Aquarilândia Matosinhos (Avenida Josué de Queiroz, 518')
+    }
   }
   await expect(page.getByText('Chegou', { exact: true }).first()).toBeVisible()
   expect((await sistema.cliente.query('SELECT status FROM vendas WHERE id=$1', [venda.id])).rows[0].status).toBe('entregue')
+  expect((await sistema.cliente.query('SELECT estoque FROM produtos WHERE id=$1', [sistema.ids.aquario])).rows[0].estoque).toBe(estoqueAposCompra)
+  await expect.poll(() => sistema.emails.some((m) => m.to.includes(email) && m.subject === `Pedido entregue — pedido #${venda.id}`)).toBe(true)
+  await page.context().clearCookies()
+  expect((await page.request.post('/api/auth/login', {headers,data:{email,senha}})).status()).toBe(200)
+  await page.goto(`/minha-conta/compras/${venda.id}`)
+  await expect(page.getByText('Chegou', {exact:true}).first()).toBeVisible()
 })
 
 
