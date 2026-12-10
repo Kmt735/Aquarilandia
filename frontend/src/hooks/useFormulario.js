@@ -78,5 +78,5 @@ export default function useFormulario(inicial, regrasCampos) {
     onBlur: () => valores[nome] !== inicial[nome] && validarCampo(nome),
   })
 
-  return { valores, erros, enviando, erroGeral, alterar, enviar, campo, formRef, setValores }
+  return { valores, erros, enviando, erroGeral, alterar, enviar, campo, formRef, setValores, setErros }
 }

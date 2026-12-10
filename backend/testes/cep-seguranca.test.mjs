@@ -43,3 +43,13 @@ it('produção sem tabela aprovada bloqueia entrega e permite retirada sem cobra
     assert.ok(configuracaoFrete(true))
   } finally { env.nodeEnv = anterior }
 })
+
+it('devolve rua e bairro disponíveis e não inventa dados para CEP genérico', async () => {
+  mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({cep:'01001-001',logradouro:'Praça Fixture',bairro:'Sé',localidade:'São Paulo',uf:'SP',ibge:'3550308'})))
+  const completo=await cepService.consultar('01001001')
+  assert.equal(completo.logradouro,'Praça Fixture');assert.equal(completo.bairro,'Sé')
+  mock.restoreAll()
+  mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({cep:'01001-002',logradouro:'',bairro:'',localidade:'São Paulo',uf:'SP',ibge:'3550308'})))
+  const generico=await cepService.consultar('01001002')
+  assert.equal(generico.logradouro,undefined);assert.equal(generico.bairro,undefined)
+})
