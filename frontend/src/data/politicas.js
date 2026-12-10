@@ -9,7 +9,7 @@ export const politicasComerciais = {
       {
         titulo: '1. Abrangência',
         blocos: [
-          'Clientes de qualquer cidade podem comprar para retirada na unidade Matosinhos. O envio de produtos para outras cidades ainda está em definição; consulte o atendimento antes de comprar para entrega.',
+          'Clientes de qualquer cidade podem comprar para retirada na unidade Matosinhos. O envio para outras cidades depende dos produtos habilitados, dos dados de embalagem e das modalidades disponíveis na finalização da compra.',
           'A entrega de peixes ornamentais é exclusiva para endereços de São João del-Rei, Minas Gerais. Clientes de outras cidades poderão comprar peixes pelo site para retirada gratuita na loja.',
         ],
       },
@@ -17,7 +17,7 @@ export const politicasComerciais = {
         titulo: '2. Modalidades de entrega',
         blocos: [
           { subtitulo: 'Entrega própria', texto: 'Atende São João del-Rei/MG, incluindo distritos e zona rural. As entregas são realizadas de segunda a sexta; a taxa varia conforme o bairro ou a localidade e precisa estar confirmada antes do pagamento.' },
-          { subtitulo: 'Correios e transportadoras parceiras', texto: 'O envio para outras cidades depende da definição de modalidade, embalagem, cobertura, tarifa e prazo. Consulte o atendimento; não há envio nacional automaticamente disponível para todos os produtos.' },
+          { subtitulo: 'Correios e transportadoras parceiras', texto: 'O envio para outras cidades é cotado conforme os produtos habilitados e seus dados de embalagem, o CEP e a cobertura das transportadoras. As modalidades, tarifas e prazos disponíveis são apresentados antes do pagamento.' },
           { subtitulo: 'Retirada gratuita na loja', texto: 'A retirada de compras online é gratuita e realizada exclusivamente na unidade Matosinhos:' },
           { lista: ['Aquarilândia Matosinhos — segunda a sexta, das 9h às 18h.'] },
           'Selecione a retirada durante a compra. A preparação é estimada em cerca de 40 minutos após a confirmação do pagamento, durante o horário de atendimento. Aguarde o aviso de pedido pronto antes de retirar.',
@@ -136,7 +136,7 @@ export const politicasComerciais = {
           'A taxa varia conforme o bairro ou a localidade, incluindo distritos e zona rural. A estimativa é de até 2 dias úteis, com entregas de segunda a sexta. O valor precisa estar confirmado antes do pagamento.',
         ],
       },
-      { titulo: '3. Envio para outras localidades', blocos: ['O envio para outras cidades ainda está em definição. A modalidade, a embalagem, o preço e o prazo precisam ser confirmados antes da compra para entrega. Consulte o atendimento sobre os produtos que deseja adquirir.'] },
+      { titulo: '3. Envio para outras localidades', blocos: ['Para produtos habilitados e com peso e medidas cadastrados, o site poderá consultar modalidades de envio pelo Melhor Envio. A modalidade, o valor e o prazo serão apresentados antes do pagamento. Produtos restritos ou sem dados de envio permanecem disponíveis para retirada e, conforme a cobertura, entrega local.'] },
       {
         titulo: '4. Retirada gratuita',
         blocos: [

@@ -467,3 +467,57 @@ Anonimizar a conta oculta e limpa seus comentários/nome, mediante gatilho da mi
 
 As recomendações de montagem continuam estimativas e exibem orientação para confirmação
 com a equipe. A mudança não constitui validação técnica das regras de aquarismo pela loja.
+
+### Melhor Envio — cotação nacional (10/12/2026)
+
+Integração opcional por token privado com `shipping-calculate` e `shipping-companies`.
+Não compra, gera ou imprime etiquetas nem usa saldo da conta. A emissão é manual no painel
+do Melhor Envio; o frete cobrado no site não representa uma etiqueta comprada.
+
+No `.env.producao`, cadastrar sem imprimir o arquivo ou incluir o token no Git:
+
+```dotenv
+MELHOR_ENVIO_ATIVO=false
+MELHOR_ENVIO_TOKEN="TOKEN_PRIVADO_DA_CONTA"
+MELHOR_ENVIO_CEP_ORIGEM=36305146
+MELHOR_ENVIO_EMAIL_CONTATO=contato-tecnico@example.com
+MELHOR_ENVIO_AMBIENTE=producao
+```
+
+Origem confirmada: Matosinhos, Av. Josué de Queiroz, 518. Usar o contato técnico autorizado.
+O exemplo acima é ilustrativo: substituir token e contato no servidor. Manter permissão 600.
+Somente trocar a flag para `true` quando os dados estiverem completos. Depois de alterar o
+ambiente, recriar a app (um simples restart não atualiza as variáveis):
+
+```bash
+sudo docker compose --env-file .env.producao -f docker-compose.prod.yml config --quiet
+sudo docker compose --env-file .env.producao -f docker-compose.prod.yml up -d --build --no-deps app
+sudo docker compose --env-file .env.producao -f docker-compose.prod.yml ps
+```
+
+Não há migração nova para o frete: usa o JSON do serviço de entrega existente. Se ainda não
+aplicada, a migração 37 de avaliações acima continua necessária para publicar a versão atual.
+
+Cada produto elegível precisa de peso e dimensões da embalagem individual, prazo de preparação
+e autorização de envio convencional em **Admin → Produtos → Embalagem e envio**. Não inventar
+medidas para liberar vendas. Peixes não são enviados para outras cidades. Pedidos com produto
+restrito ou sem dados não são parcialmente cotados. A retirada e a entrega local mantêm suas regras.
+
+A API recebe CEPs, produtos, quantidades, valor declarado e embalagem. Não recebe nome,
+CPF, endereço completo ou dados de cartão para a cotação. Preço e prazo vêm dos campos
+`custom_price`/`custom_delivery_time`, considerando o maior prazo retornado e adicionando a
+preparação. Timeout ou resposta inválida não produz tarifa fictícia. Cotações são reaproveitadas
+por até 60 segundos e conferidas contra preço, quantidade, destino e embalagem no fechamento.
+A consulta externa acontece antes de abrir a transação que reserva o estoque.
+
+O pedido conserva modalidade, transportadora e volumes retornados, visíveis no detalhe do
+administrador. Conferir esses volumes com a embalagem real antes de comprar a etiqueta no
+painel; ao postar, informar o código de rastreamento no pedido.
+
+Homologação local: testes de contrato HTTP com respostas fictícias, bloqueio de itens restritos,
+falha sem vazamento de segredo e testes com PostgreSQL descartável de cotação, recálculo,
+persistência e mudança concorrente da embalagem. Credencial real e disponibilidade das
+transportadoras ainda precisam ser verificadas na VPS com uma cotação de produto real,
+incluindo carrinho com mais de um item. Não considerar o envio nacional liberado só pelo build.
+
+Referência: https://docs.melhorenvio.com.br/reference/calculo-de-fretes-por-produtos

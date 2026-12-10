@@ -47,6 +47,7 @@ export const politicasInstitucionais = {
             'AbacatePay: processamento de pagamentos, confirmação de cobranças e reembolsos.',
             'Resend: envio dos e-mails de recuperação de senha e de comunicação sobre compras.',
             'ViaCEP: consulta do CEP para validar a cidade e o estado de entrega.',
+            'Melhor Envio: cotação de transporte com CEPs, produtos, quantidades, valores, peso e medidas dos volumes.',
             'Equipe de entrega ou transportadora da modalidade escolhida: informações necessárias para entregar e acompanhar o pedido.',
           ] },
           'Ao utilizar o WhatsApp ou acessar redes sociais pelo site, você também utiliza serviços desses provedores, sujeitos às respectivas políticas de privacidade. O recurso de acessibilidade VLibras carrega componentes externos do serviço governamental.',

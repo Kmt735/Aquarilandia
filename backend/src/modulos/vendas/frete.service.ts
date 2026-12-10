@@ -2,9 +2,9 @@ import { calcularTransportes, transporteConfigurado, type ServicoFrete, type Opc
 import { buscarLogistica } from '../catalogo/produto.logistica.js'
 import { env } from '../../config/env.js'
 import { calcularEntregaLocal } from './frete.local.js'
-// Função PURA: o resultado depende só da entrada e da config (sem banco, sem rede, sem data atual).
-// Por isso dá para testar cada regra sem servidor nem PostgreSQL, e a mesma regra serve à cotação
-// (POST /api/frete/calcular, #28) e à criação da venda (#30), sem as duas calcularem o frete de jeitos diferentes.
+import { conferirCotacaoNacional, prepararCotacaoNacional, usarMelhorEnvio, type CotacaoNacionalPreparada } from './melhor-envio.js'
+// A mesma seleção atende a cotação e a criação da venda. A consulta à transportadora
+// ocorre antes da transação; o recálculo sob locks apenas confere os dados e a validade.
 import { AppError } from '../../utils/AppError.js'
 import { produtoService } from '../catalogo/produto.service.js'
 import { configFrete, configuracaoFrete } from './frete.config.js'
@@ -79,12 +79,18 @@ export function calcularFrete(entrada: EntradaFrete, config: Readonly<ConfigFret
 }
 
 // Um único seletor para a estimativa e o recálculo final sob locks do catálogo.
-export function resolverEntrega(entrada: EntradaFrete & { itens: readonly ItemTransporte[]; servicoFreteId?: string }): ResultadoFrete {
+export function resolverEntrega(entrada: EntradaFrete & { itens: readonly ItemTransporte[]; servicoFreteId?: string; cotacaoNacional?: CotacaoNacionalPreparada }): ResultadoFrete {
   if (entrada.retirada) return calcularFrete(entrada, configuracaoFrete(true))
   if (env.freteLocalAtivo && entrada.municipioIbge === '3162500') {
     const opcao = calcularEntregaLocal(entrada)
     if (entrada.servicoFreteId && entrada.servicoFreteId !== opcao.servicoFrete.id) throw new AppError('O serviço escolhido não está disponível. Confira a entrega.', 409)
     return { ...opcao, opcoesFrete: [opcao] }
+  }
+  if (usarMelhorEnvio(entrada.municipioIbge)) {
+    const opcoesFrete=conferirCotacaoNacional(entrada.cotacaoNacional,entrada.cep!,entrada.itens)
+    const escolhida=entrada.servicoFreteId?opcoesFrete.find(o=>o.servicoFrete.id===entrada.servicoFreteId):opcoesFrete[0]
+    if (!escolhida) throw new AppError('O serviço escolhido não está mais disponível. Confira o frete.',409)
+    return {...escolhida,opcoesFrete}
   }
   if (transporteConfigurado() || env.nodeEnv === 'production') {
     const opcoesFrete = calcularTransportes({ cep: entrada.cep!, municipioIbge: entrada.municipioIbge! }, entrada.itens)
@@ -110,7 +116,9 @@ export const freteService = {
       // linhas está na ordem dos itens somados: o índice do erro do peixe é traduzido com essa mesma lista
       const destino = entrega.retirada ? null : await cepService.consultar(entrega.cep)
       const logistica = entrega.retirada ? new Map() : await buscarLogistica(itens.map((i) => i.produtoId))
-      resultado = resolverEntrega({ ...entrega, itens: linhas.map((l) => ({...l, logistica:logistica.get(l.produtoId)})), subtotal, municipioIbge: destino?.municipioIbge, bairroCep: destino?.bairro })
+      const itensTransporte=linhas.map((l)=>({...l,logistica:logistica.get(l.produtoId)}))
+      const cotacaoNacional=destino?await prepararCotacaoNacional(destino,itensTransporte):undefined
+      resultado = resolverEntrega({ ...entrega, itens: itensTransporte, subtotal, municipioIbge: destino?.municipioIbge, bairroCep: destino?.bairro, cotacaoNacional })
     } catch (err) {
       traduzirErroFrete(err, itens)
     }

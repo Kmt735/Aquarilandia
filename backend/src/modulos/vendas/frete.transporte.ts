@@ -2,7 +2,8 @@ import { env } from '../../config/env.js'
 import { AppError } from '../../utils/AppError.js'
 import type { LogisticaProduto } from '../catalogo/produto.logistica.js'
 
-export interface ServicoFrete { id: string; nome: string; transportadora: string; rastreioCorreios: boolean }
+export interface PacoteCotado { pesoKg: number; comprimentoCm: number; larguraCm: number; alturaCm: number }
+export interface ServicoFrete { id: string; nome: string; transportadora: string; rastreioCorreios: boolean; pacotes?: PacoteCotado[] }
 export interface OpcaoTransporte {
   frete: number; prazoDias: number; tipoEntrega: 'correios' | 'propria'; servicoFrete: ServicoFrete
 }
@@ -44,7 +45,7 @@ export function lerTabelaTransporte(json: string): TabelaTransporte {
 // Carrega uma vez. Somente tarifas aprovadas por quem opera a loja, sem números ilustrativos de fallback.
 const tabela = env.freteTransporteJson ? lerTabelaTransporte(env.freteTransporteJson) : undefined
 export function transporteConfigurado(): boolean { return tabela !== undefined }
-export interface ItemTransporte { produtoId: number; categoria: string; quantidade: number; logistica?: LogisticaProduto }
+export interface ItemTransporte { produtoId: number; categoria: string; quantidade: number; precoUnitario?: number; logistica?: LogisticaProduto }
 export function calcularTransportes(
   destino: { cep: string; municipioIbge: string }, itens: readonly ItemTransporte[], config = tabela,
 ): OpcaoTransporte[] {

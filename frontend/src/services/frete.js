@@ -14,7 +14,7 @@ export async function calcularFrete(cep, linhas, bairro) {
   if (!cepValido(cep)) throw new ErroApi('CEP inválido.', { cep: MENSAGENS.cep })
   try {
     const cotacao = await cotarCompra(linhas, { cep, bairro })
-    return { cotacao, opcoes: (cotacao.opcoesFrete ?? [cotacao]).map((o) => ({ id:'endereco', servicoFreteId:o.servicoFrete?.id, nome:o.servicoFrete ? `${o.servicoFrete.transportadora} · ${o.servicoFrete.nome}` : 'Entrega', valor:o.frete/100, prazo:o.servicoFrete?.id === 'entrega-local' ? 'até 2 dias úteis, de segunda a sexta' : `${o.prazoDias} dia(s)`, disponivel:true })) }
+    return { cotacao, opcoes: (cotacao.opcoesFrete ?? [cotacao]).map((o) => ({ id:'endereco', servicoFreteId:o.servicoFrete?.id, nome:o.servicoFrete ? `${o.servicoFrete.transportadora} · ${o.servicoFrete.nome}` : 'Entrega', valor:o.frete/100, prazo:o.servicoFrete?.id === 'entrega-local' ? 'até 2 dias úteis, de segunda a sexta' : o.servicoFrete?.id?.startsWith('melhorenvio-') ? `até ${o.prazoDias} dia(s) úteis, incluindo preparação` : `${o.prazoDias} dia(s)`, disponivel:true })) }
   } catch (erro) {
     return { opcoes: [{ id: 'endereco', disponivel: false, motivo: erro.erro ?? 'Não foi possível calcular a entrega. Tente novamente.' }] }
   }

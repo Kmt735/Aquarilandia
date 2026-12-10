@@ -182,6 +182,17 @@ const permitirSimulacaoPix = lerPermitirSimulacaoPix()
 // sem quebra de linha. Nenhuma mensagem repete o valor
 const emailApiKey = obrigatoriaEmProducao('EMAIL_API_KEY')
 const emailRemetente = emailApiKey === undefined ? opcional('EMAIL_REMETENTE') : obrigatoria('EMAIL_REMETENTE')
+const melhorEnvioAtivo = lerBooleana('MELHOR_ENVIO_ATIVO')
+const melhorEnvioToken = opcional('MELHOR_ENVIO_TOKEN')
+const melhorEnvioCepOrigem = opcional('MELHOR_ENVIO_CEP_ORIGEM')
+const melhorEnvioEmailContato = opcional('MELHOR_ENVIO_EMAIL_CONTATO')
+const melhorEnvioAmbiente = opcional('MELHOR_ENVIO_AMBIENTE') ?? 'producao'
+if (!['producao', 'sandbox'].includes(melhorEnvioAmbiente)) throw new Error('MELHOR_ENVIO_AMBIENTE precisa ser producao ou sandbox.')
+if (melhorEnvioAtivo) {
+  if (!melhorEnvioToken || /\s|TROQUE|PLACEHOLDER/i.test(melhorEnvioToken)) throw new Error('Configure MELHOR_ENVIO_TOKEN antes de ativar a integração.')
+  if (!melhorEnvioCepOrigem || !/^\d{8}$/.test(melhorEnvioCepOrigem)) throw new Error('Configure MELHOR_ENVIO_CEP_ORIGEM com 8 números.')
+  if (!melhorEnvioEmailContato || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(melhorEnvioEmailContato)) throw new Error('Configure MELHOR_ENVIO_EMAIL_CONTATO com um e-mail válido.')
+}
 const padraoRemetente = /^(?:[^<>\r\n]{1,80} <[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+>|[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+)$/
 if (emailRemetente !== undefined && !padraoRemetente.test(emailRemetente.trim())) {
   throw new Error('Variável de ambiente inválida: EMAIL_REMETENTE precisa ser um e-mail (email@dominio ou Nome <email@dominio>). Veja o .env.example.')
@@ -214,4 +225,5 @@ export const env = {
   freteTransporteJson: opcional('FRETE_TRANSPORTE_JSON'),
   // Tabela local aprovada: ativa por padrão em produção, opcional nos testes/desenvolvimento.
   freteLocalAtivo: opcional('FRETE_LOCAL_ATIVO') === undefined ? nodeEnv === 'production' : lerBooleana('FRETE_LOCAL_ATIVO'),
+  melhorEnvioAtivo, melhorEnvioToken, melhorEnvioCepOrigem, melhorEnvioEmailContato, melhorEnvioAmbiente,
 }

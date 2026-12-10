@@ -126,4 +126,49 @@ describe('Unidade de retirada e transporte por embalagem — PostgreSQL real e t
       assert.equal(venda.corpo.entrega.bairro,'Centro');assert.equal(venda.corpo.tipoEntrega,'propria')
     } finally {env.freteLocalAtivo=anterior}
   })
+  it('Melhor Envio preserva tarifa, modalidade e volumes; não aceita total ou serviço forjado',async()=>{
+    const {env}=await import('../../src/config/env.ts')
+    const {melhorEnvio}=await import('../../src/modulos/vendas/melhor-envio.ts')
+    const anterior={...env}
+    try {
+      Object.assign(env,{melhorEnvioAtivo:true,melhorEnvioCepOrigem:'36305146'})
+      const id=await criarProduto('acessorios')
+      await pedir('PUT',`/produtos/${id}/logistica`,embalagem)
+      const pacotes=[{pesoKg:.5,comprimentoCm:20,larguraCm:20,alturaCm:20}]
+      const consulta=mock.method(melhorEnvio,'consultar',async(cep,linhas)=>{
+        assert.equal(cep,'01001000');assert.equal(linhas[0].precoUnitario,1000)
+        return [{frete:1521,prazoDias:6,tipoEntrega:'correios',servicoFrete:{id:'melhorenvio-1',nome:'PAC fixture',transportadora:'Correios',rastreioCorreios:true,pacotes}}]
+      })
+      const cotacao=await pedir('POST','/frete/calcular',{itens:itens(id),cep:'01001000'},null)
+      assert.equal(cotacao.status,200,JSON.stringify(cotacao.corpo));assert.equal(cotacao.corpo.frete,1521)
+      const body={itens:itens(id),enderecoId:endereco,servicoFreteId:'melhorenvio-1',totalEsperado:2521}
+      assert.equal((await criar({...body,totalEsperado:1000,frete:0})).status,409)
+      assert.equal((await criar({...body,servicoFreteId:'forjado'})).status,409)
+      const venda=await criar(body)
+      assert.equal(venda.status,201,JSON.stringify(venda.corpo));assert.equal(venda.corpo.frete,1521)
+      assert.deepEqual(venda.corpo.servicoFrete.pacotes,pacotes)
+      const salva=(await c.query('SELECT servico_frete FROM vendas WHERE id=$1',[venda.corpo.id])).rows[0]
+      assert.deepEqual(salva.servico_frete.pacotes,pacotes)
+      assert.equal(consulta.mock.callCount(),1)
+    } finally {Object.assign(env,anterior)}
+  })
+  it('mudança de embalagem durante a consulta invalida a venda antes de reservar estoque',async()=>{
+    const {env}=await import('../../src/config/env.ts')
+    const {melhorEnvio}=await import('../../src/modulos/vendas/melhor-envio.ts')
+    const anterior={...env}
+    try {
+      Object.assign(env,{melhorEnvioAtivo:true,melhorEnvioCepOrigem:'36305146'})
+      const id=await criarProduto('acessorios')
+      await pedir('PUT',`/produtos/${id}/logistica`,embalagem)
+      mock.method(melhorEnvio,'consultar',async()=>{
+        // Alteração real no banco enquanto aguarda a rede: a transação da venda ainda não iniciou.
+        await c.query('UPDATE produto_logistica SET peso_g=750 WHERE produto_id=$1',[id])
+        return [{frete:1500,prazoDias:6,tipoEntrega:'correios',servicoFrete:{id:'melhorenvio-1',nome:'PAC fixture',transportadora:'Correios',rastreioCorreios:true,pacotes:[]}}]
+      })
+      const saldo=(await c.query('SELECT estoque FROM produtos WHERE id=$1',[id])).rows[0].estoque
+      const venda=await criar({itens:itens(id),enderecoId:endereco,servicoFreteId:'melhorenvio-1',totalEsperado:2500})
+      assert.equal(venda.status,409,JSON.stringify(venda.corpo))
+      assert.equal((await c.query('SELECT estoque FROM produtos WHERE id=$1',[id])).rows[0].estoque,saldo)
+    } finally {Object.assign(env,anterior)}
+  })
 })

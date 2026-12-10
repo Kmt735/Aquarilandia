@@ -12,6 +12,7 @@ import { enderecoRepository } from '../clientes/endereco.repository.js'
 import { estoqueService } from '../estoque/estoque.service.js'
 import { pagamentoService } from '../pagamentos/pagamento.service.js'
 import { resolverEntrega } from './frete.service.js'
+import { prepararCotacaoNacional, usarMelhorEnvio, type CotacaoNacionalPreparada } from './melhor-envio.js'
 import { cepService, conferirEndereco } from './cep.service.js'
 import type { DestinoCep } from './cep.service.js'
 import type { ResultadoFrete } from './frete.service.js'
@@ -85,18 +86,19 @@ const maxVendasAguardando = 5
 function freteDaVenda(
   endereco: Endereco | null,
   itens: readonly ItemPedido[],
-  linhas: readonly { produtoId: number; categoria: string; quantidade: number }[],
+  linhas: readonly { produtoId: number; categoria: string; quantidade: number; precoUnitario: number }[],
   subtotal: number,
   destino: DestinoCep | null,
   logistica: Map<number, LogisticaProduto>,
   servicoFreteId?: string,
+  cotacaoNacional?: CotacaoNacionalPreparada,
 ): ResultadoFrete {
   try {
     if (endereco) {
       if (!destino) throw new AppError('Valide o endereço novamente.', 409)
       conferirEndereco(destino, endereco)
     }
-    return resolverEntrega({ retirada: endereco === null, cep: endereco?.cep, bairro: endereco?.bairro, bairroCep: destino?.bairro, subtotal, municipioIbge: destino?.municipioIbge, servicoFreteId,
+    return resolverEntrega({ retirada: endereco === null, cep: endereco?.cep, bairro: endereco?.bairro, bairroCep: destino?.bairro, subtotal, municipioIbge: destino?.municipioIbge, servicoFreteId, cotacaoNacional,
       itens: linhas.map((l) => ({...l,logistica:logistica.get(l.produtoId)})) })
   } catch (err) {
     if (err instanceof AppError && err.statusCode === 422 && err.detalhes?.cep) {
@@ -619,10 +621,18 @@ export const vendaService = {
 
     // Rede antes de abrir transação/travar cliente e produtos. O endereço é relido e confrontado sob lock.
     let destino: DestinoCep | null = null
+    let cotacaoNacional: CotacaoNacionalPreparada | undefined
     if (!entrega.retirada) {
       const endereco = await enderecoRepository.buscarDoCliente(entrega.enderecoId, clienteId)
       if (!endereco) throw new AppError('Endereço não encontrado.', 404)
       destino = await cepService.consultar(endereco.cep)
+      if (usarMelhorEnvio(destino.municipioIbge)) {
+        conferirEndereco(destino,endereco)
+        const produtosEnvio=await produtoService.buscarParaVenda(itens.map(i=>i.produtoId))
+        const precosEnvio=precificar(itens,exigirDisponiveis(itens,produtosEnvio))
+        const logisticaEnvio=await buscarLogistica(itens.map(i=>i.produtoId))
+        cotacaoNacional=await prepararCotacaoNacional(destino,precosEnvio.linhas.map(l=>({...l,logistica:logisticaEnvio.get(l.produtoId)})))
+      }
     }
 
     try {
@@ -652,7 +662,7 @@ export const vendaService = {
         const produtos = await produtoService.buscarParaVenda(itens.map((item) => item.produtoId), client)
         const { linhas, subtotal } = precificar(itens, exigirDisponiveis(itens, produtos))
         const logistica = entrega.retirada ? new Map() : await buscarLogistica(itens.map((i) => i.produtoId),client)
-        const frete = freteDaVenda(endereco, itens, linhas, subtotal, destino, logistica, entrega.retirada ? undefined : entrega.servicoFreteId)
+        const frete = freteDaVenda(endereco, itens, linhas, subtotal, destino, logistica, entrega.retirada ? undefined : entrega.servicoFreteId, cotacaoNacional)
         const total = somarTotal(subtotal, frete.frete)
         if (total < 100) throw new AppError('O valor mínimo da compra com Pix é R$ 1,00.', 422)
 

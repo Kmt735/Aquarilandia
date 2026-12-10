@@ -7,11 +7,11 @@ import useConsulta from '../../hooks/useConsulta'
 import { requisitarApi } from '../../services/api'
 
 const campos = [
-  ['pesoG','Peso da unidade embalada (g)',1,1000000],
+  ['pesoG','Peso com a embalagem individual (g)',1,1000000],
   ['comprimentoCm','Comprimento da embalagem (cm)',1,300],
   ['larguraCm','Largura da embalagem (cm)',1,300],
   ['alturaCm','Altura da embalagem (cm)',1,300],
-  ['prazoPreparacaoDias','Prazo de preparação (dias)',0,60],
+  ['prazoPreparacaoDias','Prazo de preparação (dias úteis)',0,60],
 ]
 export default function LogisticaProduto({ produtoId }) {
   const consulta = useConsulta(() => requisitarApi(`/produtos/${produtoId}/logistica`),[produtoId])
@@ -25,7 +25,7 @@ function Formulario({ produtoId, logistica }) {
   const [estado,setEstado] = useState({ocupado:false,erro:null,sucesso:false})
   return <section className="mt-8 rounded-card border border-border-strong bg-surface p-6">
     <h3 className="text-h3">Embalagem e envio</h3>
-    <p className="my-3 text-pequeno text-text-muted">Informe peso e medidas da embalagem pronta para transporte de uma unidade. Cada unidade será cotada como um volume separado. Sem esses dados, o produto continua disponível para retirada.</p>
+    <p className="my-3 text-pequeno text-text-muted">Informe o peso e as medidas de uma unidade com sua embalagem individual. Na cotação pelo Melhor Envio, os produtos podem ser agrupados em volumes. Confira os volumes do pedido e a embalagem real antes de comprar a etiqueta. Esses dados são necessários para envio nacional; a entrega própria local e a retirada não dependem deles.</p>
     <form onSubmit={async (e) => {
       e.preventDefault();setEstado({ocupado:true,erro:null,sucesso:false})
       try {

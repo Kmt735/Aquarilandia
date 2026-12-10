@@ -74,7 +74,7 @@ export const perguntasLoja = [
   {
     grupo: 'Entrega',
     pergunta: 'Vocês entregam em todo o Brasil?',
-    resposta: 'As modalidades disponíveis dependem do produto e do endereço informado na compra. O envio para outras cidades ainda está em definição; consulte o atendimento antes de comprar para entrega. Peixes vivos são entregues somente em São João del-Rei ou retirados na unidade Matosinhos.',
+    resposta: 'As modalidades disponíveis dependem do produto e do endereço informado na compra. O envio para outras cidades depende dos produtos habilitados, dos dados de embalagem e da cobertura das modalidades apresentadas na compra. Peixes vivos são entregues somente em São João del-Rei ou retirados na unidade Matosinhos.',
   },
   {
     grupo: 'Entrega',

@@ -40,6 +40,13 @@ function Detalhe({ pedido, recarregar }) {
     <section className="rounded-card border p-5"><h3 className="text-h3">Cliente e entrega</h3>
       <p>{pedido.cliente?.nome} · {pedido.cliente?.email} · {pedido.cliente?.telefone}</p><p>{pedido.entrega.resumo}</p>
     </section>
+    {pedido.servicoFrete?.id?.startsWith('melhorenvio-') && <section className="rounded-card border p-5">
+      <h3 className="text-h3">Envio pelo Melhor Envio</h3>
+      <p>{pedido.servicoFrete.transportadora} · {pedido.servicoFrete.nome}</p>
+      <p>O frete foi cobrado no pedido. Compre e emita a etiqueta pelo painel do Melhor Envio, usando a modalidade selecionada e conferindo as embalagens reais.</p>
+      <ul className="mt-3 space-y-1">{(pedido.servicoFrete.pacotes ?? []).map((p,i)=><li key={i}>Volume {i+1}: {p.comprimentoCm} × {p.larguraCm} × {p.alturaCm} cm · {p.pesoKg} kg</li>)}</ul>
+      <p className="mt-2">Após postar, informe o rastreamento ao avançar o pedido para envio.</p>
+    </section>}
     <ResumoPedido itens={pedido.itens} frete={pedido.entrega.frete} subtotalCentavos={pedido.subtotal} totalCentavos={pedido.total} />
     <section className="rounded-card border p-5"><h3 className="text-h3">Pagamento</h3>
       <p>{pedido.financeiro?.mensagem ?? 'Nenhum pagamento gerado.'}</p>
