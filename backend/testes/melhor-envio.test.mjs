@@ -2,11 +2,33 @@ import assert from 'node:assert/strict'
 import { afterEach, it, mock } from 'node:test'
 import { env } from '../src/config/env.ts'
 import { assinaturaCotacao, conferirCotacaoNacional, lerCotacoes, prepararCotacaoNacional } from '../src/modulos/vendas/melhor-envio.ts'
+import { resolverEntrega } from '../src/modulos/vendas/frete.service.ts'
 const original={...env}
 afterEach(()=>{mock.restoreAll();Object.assign(env,original)})
 const item={produtoId:9,categoria:'acessorios',quantidade:3,precoUnitario:1234,logistica:{produtoId:9,pesoG:250,comprimentoCm:15,larguraCm:10,alturaCm:5,prazoPreparacaoDias:2,envioConvencional:true}}
 const resposta=(m={})=>({id:1,name:'PAC',price:'99.99',custom_price:'15.21',currency:'R$',custom_delivery_time:3,custom_delivery_range:{min:2,max:4},company:{id:1,name:'Correios'},packages:[{weight:'0.75',dimensions:{length:20,width:15,height:10}}],...m})
 function configurar(){Object.assign(env,{melhorEnvioAtivo:true,melhorEnvioToken:'token-fixture-privado',melhorEnvioCepOrigem:'36305146',melhorEnvioEmailContato:'fixture@example.invalid',melhorEnvioAmbiente:'producao'})}
+it('oferece somente Jadlog e Correios, ordenando pelo preço e recusando escolha de outra transportadora',()=>{
+  configurar()
+  const dados=[
+    resposta({id:10,company:{id:10,name:'Loggi'},custom_price:'1.00'}),
+    resposta({id:2,name:'SEDEX',custom_price:'30.00'}),
+    resposta({id:3,name:'.Package',company:{id:2,name:'Jadlog'},custom_price:'12.00'}),
+    resposta(),
+    resposta({id:4,company:{id:4,name:'Azul Cargo Express'},custom_price:'2.00'}),
+    resposta({id:5,company:{id:5,name:'J&T Express'},custom_price:'3.00'}),
+    resposta({id:6,company:{id:6,name:'LATAM Cargo'},custom_price:'4.00'}),
+    resposta({id:7,company:{id:7,name:'Total Express'},custom_price:'5.00'}),
+  ]
+  const opcoes=lerCotacoes(dados,2)
+  assert.deepEqual(opcoes.map(o=>o.servicoFrete.id),['melhorenvio-3','melhorenvio-1','melhorenvio-2'])
+  const cotacaoNacional={assinatura:assinaturaCotacao('01001000',[item]),opcoes,validaAte:Date.now()+60000}
+  const entrada={retirada:false,cep:'01001000',municipioIbge:'3550308',itens:[item],subtotal:3702,cotacaoNacional}
+  assert.equal(resolverEntrega({...entrada,servicoFreteId:'melhorenvio-3'}).frete,1200)
+  assert.throws(()=>resolverEntrega({...entrada,servicoFreteId:'melhorenvio-10'}),e=>e.statusCode===409)
+  assert.throws(()=>lerCotacoes([dados[0],dados[4]],2),e=>e.statusCode===422)
+  assert.equal(lerCotacoes([resposta({company:{id:1,name:' Correios '}})],0).length,1)
+})
 it('tarifa customizada vira centavos; maior prazo e volumes são preservados',()=>{
   const [o]=lerCotacoes([resposta(),resposta({id:2,error:'Indisponível'})],2)
   assert.equal(o.frete,1521);assert.equal(o.prazoDias,6);assert.equal(o.servicoFrete.id,'melhorenvio-1')

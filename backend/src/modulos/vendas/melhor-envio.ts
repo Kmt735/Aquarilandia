@@ -7,6 +7,8 @@ export interface CotacaoNacionalPreparada { assinatura: string; opcoes: OpcaoTra
 interface ProdutoEnvio { id: string; width: number; height: number; length: number; weight: number; insurance_value: number; quantity: number }
 const cache = new Map<string,CotacaoNacionalPreparada>()
 const emCurso = new Map<string,Promise<CotacaoNacionalPreparada>>()
+// Transportadoras escolhidas pela loja. Aplicado no backend para cotação e fechamento do pedido.
+const transportadorasPermitidas = new Set(['correios', 'jadlog'])
 const indisponivel = () => new AppError('Não foi possível consultar o frete nacional agora. Tente novamente ou escolha retirada na loja.',503)
 const inteiro = (v: unknown,min:number,max:number): v is number => typeof v==='number' && Number.isSafeInteger(v) && v>=min && v<=max
 const objeto = (v:unknown): v is Record<string,unknown> => Boolean(v) && typeof v==='object' && !Array.isArray(v)
@@ -65,6 +67,7 @@ export function lerCotacoes(dados:unknown,preparacao:number): OpcaoTransporte[] 
   for (const s of dados) {
     if (!objeto(s) || s.error || !inteiro(s.id,1,1000000) || !nomeSeguro(s.name)
       || !objeto(s.company) || !nomeSeguro(s.company.name)) continue
+    if (!transportadorasPermitidas.has(s.company.name.trim().toLowerCase())) continue
     if (s.currency !== undefined && !['R$','BRL'].includes(String(s.currency))) continue
     // A documentação exige os campos customizados, que refletem a configuração da conta.
     const frete=centavos(s.custom_price)

@@ -521,3 +521,11 @@ transportadoras ainda precisam ser verificadas na VPS com uma cotação de produ
 incluindo carrinho com mais de um item. Não considerar o envio nacional liberado só pelo build.
 
 Referência: https://docs.melhorenvio.com.br/reference/calculo-de-fretes-por-produtos
+
+Transportadoras escolhidas pela loja: **Jadlog e Correios**. O backend filtra a resposta
+do Melhor Envio antes de devolver as opções para carrinho e checkout. Modalidades das
+demais transportadoras não podem ser escolhidas em novos pedidos, mesmo por ID enviado
+manualmente. Dentro dessas duas empresas, continuam valendo cobertura, embalagem e
+disponibilidade retornadas pela API; se nenhuma opção for válida, a entrega nacional
+fica indisponível. A tabela de entrega local e a retirada mantêm suas regras.
+Recriar a app após publicar o código também elimina cotações anteriores do cache em memória.
