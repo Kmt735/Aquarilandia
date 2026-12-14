@@ -18,7 +18,7 @@ export default function Button({ variant = 'primario', tamanho = 'md', largo = f
       type={type}
       variant={variantes[variant] ?? variant}
       size={tamanhos[tamanho] ?? tamanho}
-      className={cn(largo && 'w-full', className)}
+      className={cn(largo && 'h-auto min-h-11 w-full max-w-full whitespace-normal py-3', className)}
       {...props}
     />
   )

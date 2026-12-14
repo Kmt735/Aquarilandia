@@ -62,7 +62,7 @@ test('catálogo administrativo cria e edita produto; foto usa upload separado e 
     const produto = await criada.json()
     await expect(page).toHaveURL(/\/admin\/produtos$/)
     expect((await sistema.cliente.query('SELECT imagem_arquivo_id FROM produtos WHERE id=$1', [produto.id])).rows[0].imagem_arquivo_id).toBeTruthy()
-    await page.goto(`/admin/produtos/${produto.id}/editar`)
+    await page.getByRole('row').filter({ hasText: 'Acessório cadastrado no navegador' }).getByRole('link', { name: 'Editar produto', exact: true }).click()
     await expect(page.getByAltText('Foto atual do produto')).toBeVisible()
     await page.getByLabel('Arquivo da foto').setInputFiles({ name: 'produto.png', mimeType: 'image/png', buffer })
     await page.getByRole('button', { name: 'Enviar foto', exact: true }).click()
@@ -73,7 +73,7 @@ test('catálogo administrativo cria e edita produto; foto usa upload separado e 
     await expect(page).toHaveURL(/\/admin\/produtos$/)
     const salvo = (await sistema.cliente.query('SELECT preco,imagem_arquivo_id FROM produtos WHERE id=$1', [produto.id])).rows[0]
     expect(salvo.preco).toBe(1590); expect(salvo.imagem_arquivo_id).toBeTruthy()
-    await page.goto(`/admin/produtos/${produto.id}/editar`)
+    await page.getByRole('row').filter({ hasText: 'Acessório cadastrado no navegador' }).getByRole('link', { name: 'Editar produto', exact: true }).click()
     await expect(page.getByAltText('Foto atual do produto')).toHaveAttribute('src', url)
     await page.getByRole('button', { name: 'Remover foto', exact: true }).click()
     await expect(page.getByText('Foto removida.', { exact: true })).toBeVisible()

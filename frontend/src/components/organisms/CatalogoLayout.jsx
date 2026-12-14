@@ -1,5 +1,5 @@
 import { SlidersHorizontal } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Button from '../atoms/Button'
 import ActiveFilter from '../molecules/ActiveFilter'
 import CampoBusca from '../molecules/CampoBusca'
@@ -16,6 +16,7 @@ import { plural } from '../../utils/format'
 // `ativos` = [{ id, rotulo, onRemover }] — viram chips acima da lista (o id "busca" não conta no botão).
 export default function CatalogoLayout({ busca, onBusca, rotuloBusca, ordem, onOrdem, filtros, secoesAbertas = [], ativos, onLimpar, total, carregando, unidade, children }) {
   const [gaveta, setGaveta] = useState(false)
+  const botaoFiltros = useRef(null)
   const qtdFiltros = ativos.filter((a) => a.id !== 'busca').length
   const totalTexto = plural(total, unidade.singular, unidade.plural)
   const contagem = carregando ? `Buscando ${unidade.plural}…` : totalTexto
@@ -48,7 +49,7 @@ export default function CatalogoLayout({ busca, onBusca, rotuloBusca, ordem, onO
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
           <CampoBusca valor={busca} onChange={onBusca} rotulo={rotuloBusca} placeholder={`${rotuloBusca}…`} />
           <div className="flex items-center gap-3">
-            <Button variant="secundario" className="h-11 shrink-0 desk:hidden" onClick={() => setGaveta(true)} aria-haspopup="dialog">
+            <Button ref={botaoFiltros} variant="secundario" className="h-11 shrink-0 desk:hidden" onClick={() => setGaveta(true)} aria-haspopup="dialog">
               <SlidersHorizontal aria-hidden="true" />
               Filtros{qtdFiltros > 0 && ` (${qtdFiltros})`}
             </Button>
@@ -66,7 +67,7 @@ export default function CatalogoLayout({ busca, onBusca, rotuloBusca, ordem, onO
       </div>
 
       <Sheet open={gaveta} onOpenChange={setGaveta}>
-        <SheetContent side="bottom" className="max-h-[85dvh] gap-0 rounded-t-3xl bg-surface p-0">
+        <SheetContent side="bottom" onCloseAutoFocus={(e) => { e.preventDefault(); botaoFiltros.current?.focus() }} className="max-h-[85dvh] gap-0 rounded-t-3xl bg-surface p-0">
           <SheetHeader className="border-b border-border px-5 py-4 pr-16">
             <SheetTitle className="font-display text-h3 font-extrabold">Filtros{qtdFiltros > 0 && ` (${qtdFiltros})`}</SheetTitle>
             <SheetDescription className="text-pequeno text-text-muted">A lista atrás muda assim que você escolhe uma opção.</SheetDescription>

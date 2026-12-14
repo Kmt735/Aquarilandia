@@ -29,6 +29,24 @@ Para demonstrar login de admin → cadastro → entrada de estoque → loja → 
 [roteiro local isolado](backend/docs/demo-admin-2026-11-19.md). Ele usa PostgreSQL exclusivo, sessão real e
 movimentações rastreáveis; não usa o catálogo mock e bloqueia vendas, pagamentos e e-mail nesse launcher.
 
+### Revisão mobile
+
+Com as dependências do frontend/backend instaladas e um PostgreSQL **descartável**, execute:
+
+```bash
+cd frontend
+npx playwright install --with-deps chromium webkit
+TEST_DATABASE_URL='postgres://usuario:senha@127.0.0.1:PORTA/banco_descartavel' npm run test:mobile
+```
+
+Nunca apontar `TEST_DATABASE_URL` para a produção ou para o banco de desenvolvimento com dados reais.
+A fixture cria schemas isolados e simula pagamentos, e-mails e consultas externas. A configuração
+`playwright.mobile.config.mjs` cobre Chromium com toque em 320×568 e 360×800 e WebKit com perfil
+de iPhone com viewport de 390×664. Inclui páginas nos temas claro/escuro, menu, busca em tela baixa, filtros,
+carrinho, montador, endereço por CEP, checkout e operações do painel. Screenshots e traces de
+falhas ficam em `frontend/test-results/mobile`. Esses testes emulam dispositivos; não substituem
+a conferência em aparelhos físicos para teclado virtual, barras do navegador e áreas seguras.
+
 ### Dados de demonstração (sem backend com produtos)
 
 O seed do banco cria só as categorias, então a loja, a vitrine e o **Monte seu Aquário** ficam vazios sem

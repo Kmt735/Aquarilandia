@@ -67,7 +67,7 @@ export default function SiteNav() {
       >
         Pular para o conteúdo
       </a>
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6 desk:h-[72px] desk:px-10">
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-2 px-3 min-[360px]:gap-3 min-[360px]:px-4 sm:px-6 desk:h-[72px] desk:px-10">
         <Logo />
 
         <nav aria-label="Principal" className="hidden items-center gap-5 desk:flex xl:gap-7">
@@ -87,7 +87,7 @@ export default function SiteNav() {
           )}
         </nav>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {/* Item 33 · a lupa fica sempre visível, em todas as larguras */}
           <IconButton aria-label="Buscar (atalho: tecla /)" title="Buscar — atalho: tecla /" onClick={() => abrirPainel('busca')}>
             <Search aria-hidden="true" />

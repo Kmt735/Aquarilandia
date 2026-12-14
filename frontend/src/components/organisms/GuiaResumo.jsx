@@ -31,7 +31,7 @@ export default function GuiaResumo({ passos }) {
             <Button
               tamanho="lg"
               variant="secundario"
-              className="border-on-primary-dark/60 text-on-primary-dark hover:border-on-primary-dark hover:bg-on-primary-dark/10 hover:text-on-primary-dark"
+              className="h-auto min-h-12 max-w-full whitespace-normal border-on-primary-dark/60 py-3 text-on-primary-dark hover:border-on-primary-dark hover:bg-on-primary-dark/10 hover:text-on-primary-dark"
               onClick={() => abrirWhatsApp('montar meu primeiro aquário')}
             >
               <WhatsAppIcon className="size-[18px]" />

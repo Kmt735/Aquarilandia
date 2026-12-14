@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "node --test testes/*.test.mjs",
-    "test:e2e": "npm --prefix ../backend run build && playwright test"
+    "test:e2e": "npm --prefix ../backend run build && playwright test",
+    "test:mobile": "npm --prefix ../backend run build && playwright test --config playwright.mobile.config.mjs"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

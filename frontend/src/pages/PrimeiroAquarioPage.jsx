@@ -62,7 +62,7 @@ export default function PrimeiroAquarioPage() {
   }
 
   const classeAba =
-    'h-full min-h-11 flex-1 border-b-[3px] border-transparent px-3 text-pequeno font-semibold text-text-muted hover:text-primary-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-text data-[state=active]:border-primary-text data-[state=active]:font-bold data-[state=active]:text-primary-text sm:flex-none sm:px-5'
+    'h-full min-h-11 min-w-0 flex-1 gap-1 border-b-[3px] border-transparent px-1 text-legenda font-semibold text-text-muted hover:text-primary-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-text data-[state=active]:border-primary-text data-[state=active]:font-bold data-[state=active]:text-primary-text min-[360px]:gap-2 min-[360px]:px-3 min-[360px]:text-pequeno sm:flex-none sm:px-5'
   const contador = 'rounded-full bg-surface-muted px-2 py-0.5 text-micro font-bold tabular-nums text-text-muted'
 
   // /meu-primeiro-aquario/qualquer-coisa: volta para a aba Aprender

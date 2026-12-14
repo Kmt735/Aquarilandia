@@ -10,7 +10,7 @@ const requireBackend = createRequire(new URL('../../../backend/package.json', im
 const pg = requireBackend('pg')
 export const test = base.extend({
   sistema: [async ({ browserName }, use) => {
-    if (browserName !== 'chromium') throw new Error('Este ciclo homologa o Chromium.')
+    if (!['chromium', 'webkit'].includes(browserName)) throw new Error('Este ciclo homologa Chromium e WebKit.')
     if (!process.env.TEST_DATABASE_URL) throw new Error('Defina TEST_DATABASE_URL apontando para PostgreSQL descartável. Nenhum teste de navegador será marcado como aprovado sem banco.')
     const schema = `ciclo1_${randomUUID().replaceAll('-', '')}`
     const cliente = new pg.Client({ connectionString: process.env.TEST_DATABASE_URL })
@@ -130,6 +130,16 @@ export const test = base.extend({
     }
   }, { scope: 'worker' }],
   baseURL: async ({ sistema }, use) => use(sistema.origem),
+  limitesIsolados: [async ({ sistema }, use) => {
+    // Cada cenário representa clientes independentes. Mantém os limites reais dentro do teste,
+    // sem acumular cadastros/orçamentos de cenários anteriores no mesmo servidor de fixture.
+    void sistema
+    const limites = await import('../../../backend/dist/middlewares/rateLimit.js')
+    for (const limite of Object.values(limites)) {
+      if (typeof limite.resetKey === 'function') await limite.resetKey('127.0.0.1')
+    }
+    await use()
+  }, { auto: true }],
   page: async ({ page }, use) => {
     const erros = []
     page.on('pageerror', (erro) => erros.push(erro.message))

@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import Button from '../atoms/Button'
 import Kbd from '../atoms/Kbd'
@@ -23,6 +23,9 @@ export default function SearchBox() {
   const { dados, carregando, erro, recarregar } = useConsulta(() => buscar(consulta), [consulta])
   const resultados = carregando || erro ? [] : (dados ?? [])
   const indice = Math.min(ativo, Math.max(resultados.length - 1, 0))
+  useEffect(() => {
+    document.getElementById(`sugestao-${indice}`)?.scrollIntoView({ block: 'nearest' })
+  }, [indice])
 
   const abrir = (resultado) => {
     fecharPaineis()
@@ -44,7 +47,7 @@ export default function SearchBox() {
 
   return (
     <Dialog open onOpenChange={(aberto) => !aberto && fecharPaineis()}>
-      <DialogContent showCloseButton={false} onCloseAutoFocus={devolverFoco} className="top-20 translate-y-0 gap-0 rounded-[20px] border-border-strong bg-surface-elevated p-3 sm:max-w-[600px]">
+      <DialogContent onCloseAutoFocus={devolverFoco} className="top-4 max-h-[calc(100dvh-2rem)] translate-y-0 gap-0 overflow-y-auto rounded-[20px] border-border-strong bg-surface-elevated p-3 sm:top-20 sm:max-h-[calc(100dvh-6rem)] sm:max-w-[600px]">
         <DialogTitle className="sr-only">Buscar no site</DialogTitle>
         <DialogDescription className="sr-only">Digite e use as setas para escolher uma sugestão.</DialogDescription>
         <div className="relative">
@@ -66,7 +69,7 @@ export default function SearchBox() {
             }}
             onKeyDown={teclar}
             placeholder="Buscar produtos, peixes ou categorias…"
-            className="h-12 w-full rounded-full border border-border-control bg-surface pr-4 pl-12 text-corpo text-foreground outline-none placeholder:text-text-muted focus-visible:border-primary-text focus-visible:shadow-glow"
+            className="h-12 w-full rounded-full border border-border-control bg-surface pr-14 pl-12 text-corpo text-foreground outline-none placeholder:text-text-muted focus-visible:border-primary-text focus-visible:shadow-glow"
           />
         </div>
 

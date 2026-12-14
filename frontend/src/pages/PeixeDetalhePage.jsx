@@ -123,7 +123,7 @@ export default function PeixeDetalhePage() {
     <article className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 desk:px-10 desk:py-12">
       <Trilha itens={trilha} />
 
-      <div className="grid items-start gap-8 desk:grid-cols-[1.05fr_1fr] desk:gap-12">
+      <div className="grid grid-cols-1 items-start gap-8 desk:grid-cols-[1.05fr_1fr] desk:gap-12">
         <div className="desk:sticky desk:top-24">
           <Galeria imagens={peixe.imagens} categoria="Peixes" nome={peixe.nome} />
         </div>

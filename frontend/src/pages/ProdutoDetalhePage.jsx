@@ -61,11 +61,11 @@ export default function ProdutoDetalhePage() {
   return (
     <article className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 desk:px-10 desk:py-12">
       <Trilha itens={[{ rotulo: 'Início', to: ROTAS.inicio }, { rotulo: 'Loja', to: ROTAS.loja }, { rotulo: produto.categoria, to: urlLoja({ categoria: produto.categoriaSlug }) }, { rotulo: produto.nome }]} />
-      <div className="grid items-start gap-8 desk:grid-cols-[1.05fr_1fr] desk:gap-12">
-        <div className="desk:sticky desk:top-24">
+      <div className="grid grid-cols-1 items-start gap-8 desk:grid-cols-[1.05fr_1fr] desk:gap-12">
+        <div className="min-w-0 desk:sticky desk:top-24">
           <Galeria imagens={produto.imagens} categoria={produto.categoria} nome={produto.nome} />
         </div>
-        <div>
+        <div className="min-w-0">
           <h1 className="text-h1 text-primary-dark dark:text-foreground">{produto.nome}</h1>
           <ResumoNotaProduto resumo={avaliacoes.resumo} carregando={avaliacoes.carregando} />
           <p className="mt-4 max-w-[60ch] text-corpo text-text-muted">{produto.descricao ?? 'Descrição ainda não disponível.'}</p>
