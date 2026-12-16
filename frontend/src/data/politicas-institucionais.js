@@ -47,6 +47,7 @@ export const politicasInstitucionais = {
             'AbacatePay: processamento de pagamentos, confirmação de cobranças e reembolsos.',
             'Resend: envio dos e-mails de recuperação de senha e de comunicação sobre compras.',
             'ViaCEP: consulta do CEP para validar a cidade e o estado de entrega.',
+            'Google Fonts: carregamento das fontes utilizadas na apresentação do site. Esse acesso transmite informações técnicas de conexão ao provedor.',
             'Melhor Envio: cotação de transporte com CEPs, produtos, quantidades, valores, peso e medidas dos volumes.',
             'Equipe de entrega ou transportadora da modalidade escolhida: informações necessárias para entregar e acompanhar o pedido.',
           ] },

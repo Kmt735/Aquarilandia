@@ -13,12 +13,12 @@ const url = process.env.TEST_DATABASE_URL
 describe('Falha do provedor de e-mail (Lote 14a) — PostgreSQL real e Resend falso', { skip: !url && 'Defina TEST_DATABASE_URL para PostgreSQL descartável.' }, () => {
   const schema = `email_falha_${randomUUID().replaceAll('-', '')}`
   let c, pool, server, api, origem, env, estoque, repoVenda, tx, limites, admin, criado = false
-  let envios, saida, bloqueados
+  let envios, saida, bloqueados, statusProvedor
 
   before(async () => {
     c = new pg.Client({ connectionString: url }); await c.connect()
     await c.query(`CREATE SCHEMA ${schema}`); criado = true; await c.query(`SET search_path TO ${schema}`)
-    for (const f of ['01_catalogo.sql', '10_clientes.sql', '20_vendas.sql', '35_entrega_logistica.sql', '21_vendas_idempotencia.sql', '22_pagamentos_estorno.sql', '30_estoque.sql', '31_estoque_vendas.sql']) {
+    for (const f of ['01_catalogo.sql', '10_clientes.sql', '20_vendas.sql', '35_entrega_logistica.sql', '21_vendas_idempotencia.sql', '22_pagamentos_estorno.sql', '30_estoque.sql', '31_estoque_vendas.sql', '34_pagamentos_reconciliacao.sql', '36_pagamentos_cartao.sql', '38_operacao_segura.sql']) {
       await c.query(await readFile(new URL(`../../db/init/${f}`, import.meta.url), 'utf8'))
     }
     const urlApp = new URL(url); urlApp.searchParams.set('options', `-c search_path=${schema}`)
@@ -38,6 +38,7 @@ describe('Falha do provedor de e-mail (Lote 14a) — PostgreSQL real e Resend fa
   })
   beforeEach(() => {
     envios = []; saida = []; bloqueados = []
+    statusProvedor = 500
     // Com a chave, o email.ts manda pelo Resend: o fetch dele é o falso abaixo
     Object.assign(env, { emailApiKey: 're_CHAVE_FICTICIA_DO_TESTE', emailRemetente: 'Loja <loja@remetente.example>' })
     const fetchOriginal = globalThis.fetch
@@ -45,7 +46,7 @@ describe('Falha do provedor de e-mail (Lote 14a) — PostgreSQL real e Resend fa
       const destino = String(alvo)
       if (destino === 'https://api.resend.com/emails') {
         envios.push(JSON.parse(opcoes.body))
-        return new Response('{"message":"erro interno do provedor"}', { status: 500 })
+        return new Response('{}', { status: statusProvedor })
       }
       if (!destino.startsWith(api)) { bloqueados.push(destino); throw new Error('fetch para fora bloqueado no teste') }
       return fetchOriginal(alvo, opcoes)
@@ -114,10 +115,20 @@ describe('Falha do provedor de e-mail (Lote 14a) — PostgreSQL real e Resend fa
     assert.deepEqual([r.status, r.corpo.status], [200, 'pronta_retirada'])
     await esperarEnvios(1)
     assert.equal(envios.length, 1)
-    assert.match(envios[0].subject, /pronto para retirada/)
+    // O aviso de pagamento, persistido na transação anterior, é enviado primeiro.
+    assert.match(envios[0].subject, /Pagamento confirmado/)
     assert.equal((await c.query('SELECT status FROM vendas WHERE id = $1', [venda.id])).rows[0].status, 'pronta_retirada')
     await new Promise((resolve) => setTimeout(resolve, 50))
-    assert.ok(saida.some((l) => l === `[email] venda ${venda.id}: aviso de pronta_retirada não enviado (erro inesperado)`))
+    assert.ok(saida.some((l) => l === `[email] venda ${venda.id}: aviso pendente; tentativa 1`))
+    const pendentes = await c.query('SELECT status FROM notificacoes_pedido WHERE venda_id=$1 AND encerrada_em IS NULL ORDER BY id',[venda.id])
+    assert.deepEqual(pendentes.rows.map(r=>r.status),['paga','pronta_retirada'])
+    statusProvedor = 200
+    await c.query('UPDATE notificacoes_pedido SET proxima_tentativa=now() WHERE venda_id=$1',[venda.id])
+    const { processarAvisosPendentes } = await import('../../src/modulos/vendas/vendaNotificacoes.ts')
+    await processarAvisosPendentes(20,venda.id)
+    assert.equal(envios.length,3)
+    assert.match(envios[2].subject,/pronto para retirada/)
+    assert.equal((await c.query('SELECT count(*)::int AS n FROM notificacoes_pedido WHERE venda_id=$1 AND enviada_em IS NOT NULL',[venda.id])).rows[0].n,2)
     assert.equal(saida.join('\n').includes(dono.email), false)
   })
 

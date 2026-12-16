@@ -18,7 +18,7 @@ describe('Unidade de retirada e transporte por embalagem — PostgreSQL real e t
   const embalagem={pesoG:500,comprimentoCm:20,larguraCm:20,alturaCm:20,prazoPreparacaoDias:2,envioConvencional:true}
   before(async()=>{
     c=new pg.Client({connectionString:url});await c.connect();await c.query(`CREATE SCHEMA ${schema}`);await c.query(`SET search_path TO ${schema}`)
-    for(const f of ['01_catalogo.sql','10_clientes.sql','20_vendas.sql','21_vendas_idempotencia.sql','22_pagamentos_estorno.sql','30_estoque.sql','31_estoque_vendas.sql','34_pagamentos_reconciliacao.sql','35_entrega_logistica.sql','35_entrega_logistica.sql']) {
+    for(const f of ['01_catalogo.sql','10_clientes.sql','20_vendas.sql','21_vendas_idempotencia.sql','22_pagamentos_estorno.sql','30_estoque.sql','31_estoque_vendas.sql','34_pagamentos_reconciliacao.sql','35_entrega_logistica.sql','35_entrega_logistica.sql', '36_pagamentos_cartao.sql', '38_operacao_segura.sql']) {
       await c.query(await readFile(new URL(`../../db/init/${f}`,import.meta.url),'utf8'))
     }
     const appUrl=new URL(url);appUrl.searchParams.set('options',`-c search_path=${schema}`);process.env.DATABASE_URL=appUrl.toString()

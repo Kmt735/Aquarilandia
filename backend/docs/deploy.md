@@ -1,5 +1,9 @@
 # Deploy — Aquarilândia no ar (VPS + Docker + Caddy)
 
+**Instalação atual (HostGator, Ubuntu 22.04):** para atualizar a loja existente,
+siga [Publicação das correções de segurança](entrega-seguranca.md). Este guia abaixo
+preserva também o roteiro histórico de primeira instalação/demonstração.
+
 Para **vendas reais**, siga também [Banco e AbacatePay de produção](producao-real.md).
 As etapas de dados e pagamentos de demonstração deste guia usam Dev mode e não habilitam cobranças reais.
 
@@ -187,12 +191,13 @@ Troque **todo** `TROQUE_*`:
 | `DOMINIO` | o domínio, sem `https://` (ex.: `loja.exemplo.com.br`) |
 | `CORS_ORIGIN`, `FRONTEND_URL`, `API_URL` | `https://` + o domínio (os três iguais) |
 | `DB_PASSWORD` | o primeiro `openssl rand -hex 32` |
-| `DATABASE_URL` | `postgres://aquarilandia:<a MESMA senha>@db:5432/aquarilandia` |
+| `DATABASE_URL` | usuário de execução restrito, preparado por `scripts/operacao_producao.py restringir-banco`; veja `producao-real.md` |
 | `GATEWAY_ACCESS_TOKEN` | a chave de **produção** da conta recebedora (`abc_prod_...`); `abc_dev_...` somente para demonstração isolada |
 | `GATEWAY_WEBHOOK_SECRET` | o segundo `openssl rand -hex 32` |
 | `EMAIL_API_KEY` | a chave do Resend (`re_...`, passo 2b) |
 | `EMAIL_REMETENTE` | um endereço do domínio verificado, ex.: `Aquarilândia <nao-responda@SEU_DOMINIO>` |
 | `PERMITIR_SIMULACAO_PIX` | `true` **só** para a demonstração (com a chave de teste) |
+| `MODO_DEMONSTRACAO` | `false` na loja real; `true` explicitamente para demonstração isolada com chave de teste |
 
 Confira que não sobrou nenhum placeholder (o comando não imprime os valores):
 

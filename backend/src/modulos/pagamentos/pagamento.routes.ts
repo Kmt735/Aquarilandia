@@ -5,16 +5,21 @@ import { exigirAdmin } from '../../middlewares/exigirAdmin.js'
 import { exigirOrigem } from '../../middlewares/exigirOrigem.js'
 import { simulacaoPixPermitida } from './gateway.js'
 import { pagamentoController } from './pagamento.controller.js'
+import { rateLimit } from 'express-rate-limit'
+import { verificarWebhook } from './webhook.js'
 
 export const pagamentoRoutes = Router()
 
-// Sem autenticar, sem exigirOrigem e sem rate limit: quem chama é a AbacatePay, que não manda Origin nem cookie.
+// Sem sessão/Origin: a AbacatePay não os envia. Limitar apenas chamadas sem autenticação criptográfica válida.
 // A proteção é o webhookSecret na URL e a assinatura do corpo (verificarWebhook), e depois a reconsulta (#47).
 // Somente capacidade pública; nunca expõe chave nem segredo.
 pagamentoRoutes.get('/configuracao', (_req, res) => {
   res.set('Cache-Control', 'no-store').json({ simulacaoPix: simulacaoPixPermitida() })
 })
-pagamentoRoutes.post('/webhook', pagamentoController.receberWebhook)
+export const limiteWebhookInvalido = rateLimit({ windowMs: 60_000, limit: 120,
+  standardHeaders: 'draft-8', legacyHeaders: false, skip: verificarWebhook,
+  message: { erro: 'Muitas tentativas. Aguarde antes de tentar novamente.' } })
+pagamentoRoutes.post('/webhook', limiteWebhookInvalido, pagamentoController.receberWebhook)
 // Lote 12: o admin registra a devolução manual de um pagamento indevido, depois das 5 tentativas automáticas
 pagamentoRoutes.post('/:id/concluir-estorno', exigirOrigem, autenticar, exigirAdmin, pagamentoController.concluirEstorno)
 

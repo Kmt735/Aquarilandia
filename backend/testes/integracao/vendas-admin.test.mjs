@@ -62,7 +62,7 @@ describe('Cancelamento e admin de vendas (Lote 12) — PostgreSQL real, gateway 
   before(async () => {
     c = new pg.Client({ connectionString: url }); await c.connect()
     await c.query(`CREATE SCHEMA ${schema}`); criado = true; await c.query(`SET search_path TO ${schema}`)
-    for (const f of ['01_catalogo.sql', '10_clientes.sql', '20_vendas.sql', '35_entrega_logistica.sql', '21_vendas_idempotencia.sql', '22_pagamentos_estorno.sql', '30_estoque.sql', '31_estoque_vendas.sql', '34_pagamentos_reconciliacao.sql']) {
+    for (const f of ['01_catalogo.sql', '10_clientes.sql', '20_vendas.sql', '35_entrega_logistica.sql', '21_vendas_idempotencia.sql', '22_pagamentos_estorno.sql', '30_estoque.sql', '31_estoque_vendas.sql', '34_pagamentos_reconciliacao.sql', '36_pagamentos_cartao.sql', '38_operacao_segura.sql']) {
       await c.query(await readFile(new URL(`../../db/init/${f}`, import.meta.url), 'utf8'))
     }
     const urlApp = new URL(url); urlApp.searchParams.set('options', `-c search_path=${schema}`); urlApp.searchParams.set('application_name', schema)
@@ -925,6 +925,24 @@ describe('Cancelamento e admin de vendas (Lote 12) — PostgreSQL real, gateway 
     assert.equal(await saldo(compra.produtoId), 10)
     assert.equal(await devolucoesEstoque(compra.vendaId), 1)
     assert.equal(gw.estornar.length, 1)
+  })
+
+  it('recupera Pix pago sem ID salvo, inclusive após cancelamento, sem criar nova cobrança', async () => {
+    const compra = await comPix()
+    const cob = gw.cobrancas.get(compra.cobrancaId)
+    await c.query("UPDATE pagamentos SET gateway_cobranca_id=NULL,criado_em=now()-interval '2 minutes' WHERE id=$1",[compra.pagamentoId])
+    assert.equal((await cancelar(compra.dono,compra.vendaId)).corpo.status,'cancelada')
+    cob.status='aprovado'
+    mock.method(gatewayPix,'recuperarCobrancaPix',async (pagamentoId,vendaId,valor)=> pagamentoId===compra.pagamentoId
+      ? {cobrancaId:compra.cobrancaId,status:cob.status,valor,externalId:`pagamento-${pagamentoId}`,pagamentoId,vendaId}:null)
+    const criadas=gw.criar.length
+    gw.estorno=id=>{gw.cobrancas.get(id).status='estornado';return {aprovado:true,jaEstornado:false}}
+    await pagamentoService.reconciliar()
+    assert.equal((await pagamentos(compra.vendaId))[0].status,'estornado')
+    assert.equal(await statusVenda(compra.vendaId),'cancelada')
+    assert.equal(await saldo(compra.produtoId),10)
+    assert.equal(gw.criar.length,criadas)
+    assert.equal(gw.estornar.filter(([id])=>id===compra.cobrancaId).length,1)
   })
 
   it('28. disputa bloqueia avanço; consulta de disputa ganha libera sem estornar o pagamento válido', async () => {

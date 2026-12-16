@@ -7,12 +7,12 @@ export default function Termo({ id, children, mostrarRotulo = true }) {
   const t = termos[id]
   if (!t) return children ?? null
   return (
-    <span className="inline-flex items-center gap-1">
-      {mostrarRotulo && (children ?? t.termo)}
+    <span className="inline-flex max-w-full items-center gap-1">
+      {mostrarRotulo && <span className="min-w-0 [overflow-wrap:anywhere]">{children ?? t.termo}</span>}
       <Popover>
         <PopoverTrigger
           aria-label={`O que é ${t.termo}?`}
-          className="alvo-toque inline-flex size-6 items-center justify-center rounded-full text-primary-text transition-colors hover:bg-surface-tint"
+          className="alvo-toque inline-flex size-6 shrink-0 items-center justify-center rounded-full text-primary-text transition-colors hover:bg-surface-tint"
         >
           <CircleHelp aria-hidden="true" className="size-4" />
         </PopoverTrigger>

@@ -18,6 +18,10 @@ import { createHash } from 'node:crypto'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+if (process.env.NODE_ENV === 'production' && process.env.MODO_DEMONSTRACAO !== 'true') {
+  throw new Error('Dados de demonstração bloqueados no ambiente de vendas reais.')
+}
+
 type Json = Record<string, unknown>
 interface Resposta { status: number; corpo: Json }
 

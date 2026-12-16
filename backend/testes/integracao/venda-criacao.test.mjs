@@ -17,7 +17,7 @@ describe('POST /api/vendas (#30, #31) — PostgreSQL real', { skip: !url && 'Def
   before(async () => {
     c = new pg.Client({ connectionString: url }); await c.connect()
     await c.query(`CREATE SCHEMA ${schema}`); criado = true; await c.query(`SET search_path TO ${schema}`)
-    for (const f of ['01_catalogo.sql', '10_clientes.sql', '20_vendas.sql', '35_entrega_logistica.sql', '21_vendas_idempotencia.sql', '30_estoque.sql', '31_estoque_vendas.sql']) {
+    for (const f of ['01_catalogo.sql', '10_clientes.sql', '20_vendas.sql', '35_entrega_logistica.sql', '21_vendas_idempotencia.sql', '30_estoque.sql', '31_estoque_vendas.sql', '34_pagamentos_reconciliacao.sql', '36_pagamentos_cartao.sql', '38_operacao_segura.sql']) {
       await c.query(await readFile(new URL(`../../db/init/${f}`, import.meta.url), 'utf8'))
     }
     adminId = (await c.query("INSERT INTO clientes (nome, email, senha_hash, papel) VALUES ('Admin', 'admin@venda.example', 'hash', 'admin') RETURNING id")).rows[0].id

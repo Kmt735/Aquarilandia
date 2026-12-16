@@ -36,7 +36,7 @@ export function ehChaveDeTeste(): boolean {
 // PERMITIR_SIMULACAO_PIX=true e a chave de teste. Com uma chave de produção, nunca: simular pagamento numa conta real
 // confirmaria uma venda sem dinheiro nenhum
 export function simulacaoPixPermitida(): boolean {
-  return env.permitirSimulacaoPix && ehChaveDeTeste()
+  return env.permitirSimulacaoPix && ehChaveDeTeste() && (env.nodeEnv !== 'production' || env.modoDemonstracao)
 }
 
 // Na subida (este módulo é carregado pelo app): a variável ligada com uma chave que não é de teste é configuração
@@ -338,7 +338,27 @@ export async function simularPagamentoPix(cobrancaId: string): Promise<void> {
 // propriedade de um objeto pode: os testes de integração trocam as três por falsas com
 // mock.method(gatewayPix, 'consultarCobranca', ...), e nenhum teste fala com a AbacatePay de verdade.
 // Em produção o objeto aponta para as funções reais acima; nada mais muda.
-export const gatewayPix = { criarCobrancaPix, consultarCobranca, estornar }
+// Somente leitura: a conciliação não cria cobranças, mesmo para pedidos expirados.
+export async function recuperarCobrancaPix(pagamentoId: number, vendaId: number, valor: number): Promise<ConsultaCobranca | null> {
+  if (![pagamentoId, vendaId].every(n => Number.isSafeInteger(n) && n > 0) || !Number.isSafeInteger(valor) || valor < 100) {
+    throw new Error('Referência de recuperação inválida.')
+  }
+  const externalId = `pagamento-${pagamentoId}`
+  const data = await chamarOu502('recuperar-pix', { metodo: 'GET', caminho: '/transparents/list', query: { externalId, limit: '100' } })
+  if (!Array.isArray(data)) throw respostaInvalida('recuperar-pix')
+  const encontradas = data.filter(item => ehObjeto(item) && item.externalId === externalId)
+  if (!encontradas.length) return null
+  if (encontradas.length !== 1) throw respostaInvalida('recuperar-pix')
+  const cob = encontradas[0] as Record<string, unknown>
+  const extra = ehObjeto(cob.metadata) ? cob.metadata : {}
+  if (typeof cob.id !== 'string' || !/^pix_char_[A-Za-z0-9]{1,90}$/.test(cob.id)
+    || cob.amount !== valor || inteiroPositivo(extra.vendaId) !== vendaId || inteiroPositivo(extra.pagamentoId) !== pagamentoId) {
+    throw respostaInvalida('recuperar-pix')
+  }
+  return { cobrancaId: cob.id, status: paraStatusDoProjeto('recuperar-pix', cob.status), valor, externalId, vendaId, pagamentoId }
+}
+
+export const gatewayPix = { criarCobrancaPix, consultarCobranca, estornar, recuperarCobrancaPix }
 // O mesmo "seam" para a simulação (Lote 13), separado: o gatewayPix continua só com as três funções da venda real
 export const simuladorPix = { simularPagamentoPix }
 

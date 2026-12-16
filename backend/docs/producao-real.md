@@ -22,7 +22,12 @@ sem publicar uma porta. Para banco novo nesse ambiente:
 1. Copiar `backend/.env.producao.example` para `backend/.env.producao` no servidor e aplicar permissão `600`.
 2. Gerar uma senha própria desse ambiente (`openssl rand -hex 32`).
 3. Preencher `DB_USER`, `DB_NAME`, `DB_PASSWORD` e a `DATABASE_URL` correspondente, com host `db`.
-4. Usar volume novo: os scripts de `db/init/` são executados apenas na primeira inicialização.
+4. Na primeira instalação, iniciar somente `db` com `docker compose --env-file .env.producao -f docker-compose.prod.yml up -d --wait db`.
+   Os scripts de `db/init/` são executados apenas na primeira inicialização do volume.
+5. Registrar o esquema e preparar o usuário de execução separado, antes de subir a app:
+   `sudo python3 scripts/operacao_producao.py migrar --adotar-existente` e
+   `sudo python3 scripts/operacao_producao.py restringir-banco`.
+   `DB_USER`/`DB_PASSWORD` permanecem administrativos; `DATABASE_URL` passa a usar o papel restrito.
 
 O `src/config/db.ts` já lê a URL validada de `src/config/env.ts`; não precisa receber uma senha no código.
 Banco externo exige adaptar o Compose e conferir os requisitos de conexão/TLS do provedor antes do deploy.
@@ -37,6 +42,7 @@ para aplicar configuração. Não copiar cobranças de teste para o banco de ven
 2. Criar uma chave v2 de produção (`abc_prod_`), com as permissões necessárias à integração.
 3. Preencher `GATEWAY_ACCESS_TOKEN` no ambiente do backend. A chave nunca vai para variáveis `VITE_*`.
 4. Manter `PERMITIR_SIMULACAO_PIX=false`.
+   Manter também `MODO_DEMONSTRACAO=false`. Em produção comercial o backend recusa chave de teste.
 5. Gerar `GATEWAY_WEBHOOK_SECRET` exclusivo, com pelo menos 32 caracteres.
 
 A API do projeto usa `https://api.abacatepay.com/v2` tanto para teste quanto para produção.
@@ -63,6 +69,9 @@ O backend verifica o secret recebido na query e a assinatura do corpo e reconsul
 Configurar o secret no campo próprio do painel; não publicar URLs contendo o valor em documentação ou logs.
 
 ## Aplicação e validação
+
+Para atualizar a instalação existente, siga primeiro [a sequência de migração e publicação](entrega-seguranca.md).
+Não reinicie a versão nova sobre um banco sem a migração 38.
 
 Após preencher o ambiente e preparar o banco, executar no servidor, dentro de `backend/`:
 

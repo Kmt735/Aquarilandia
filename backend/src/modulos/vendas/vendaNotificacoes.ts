@@ -3,12 +3,13 @@ import { enviarEmail } from '../../utils/email.js'
 import { clienteRepository } from '../clientes/cliente.repository.js'
 import type { ServicoFrete } from './frete.transporte.js'
 import { vendaRepository } from './venda.repository.js'
+import { notificacaoRepository } from './notificacao.repository.js'
 
 // E-mail ao cliente quando a venda muda de status (item 1 do PDF). Uma função só, chamada DEPOIS do COMMIT por quem
 // mudou o status: o webhook e a reconsulta (paga), o #41 (enviada, pronta_retirada, entregue), o #35 e a conclusão do
 // estorno (cancelada). A expiração NÃO avisa: o cliente não pediu nada e a venda nem chegou a ser paga.
-// Nunca dentro da transação e nunca esperado: o pedido HTTP não fica preso no provedor de e-mail, e uma falha no envio
-// só vai para o log (curta, sem dados). Conta anonimizada (sem e-mail) não recebe nada.
+// O trigger persiste a intenção na transação; envio/reenvio ficam fora dela e não prendem a resposta HTTP.
+// Falhas são persistidas com código curto. Conta anonimizada (sem e-mail) não recebe nada.
 // Texto simples: sem link de pagamento, sem código Pix e sem nenhum dado do gateway.
 
 export type StatusAvisado = 'paga' | 'enviada' | 'pronta_retirada' | 'entregue' | 'cancelada'
@@ -64,11 +65,11 @@ function codigoCurto(err: unknown): string {
   return typeof code === 'string' && /^[0-9A-Z]{5}$/.test(code) ? code : 'erro inesperado'
 }
 
-async function enviarAviso(vendaId: number, status: StatusAvisado): Promise<void> {
+async function montarMensagem(vendaId: number, status: StatusAvisado) {
   const venda = await vendaRepository.buscarParaNotificacao(vendaId)
-  if (!venda) return
+  if (!venda) return null
   const conta = await clienteRepository.buscarParaAdmin(venda.clienteId)
-  if (!conta?.email) return
+  if (!conta?.email || conta.anonimizadoEm) return null
   const { assunto, texto } = montarAviso(status, {
     vendaId,
     unidadeRetirada: venda.unidadeRetirada,
@@ -77,12 +78,34 @@ async function enviarAviso(vendaId: number, status: StatusAvisado): Promise<void
     codigoRastreio: venda.codigoRastreio,
     pagamentoDevolvido: venda.pagamentoDevolvido,
   })
-  await canalEmail.enviar({ para: conta.email, assunto, texto })
+  return { para: conta.email, assunto, texto }
 }
 
-// Dispara e não espera. Chame só DEPOIS do COMMIT da mudança de status
+export async function processarAvisosPendentes(limite = 20, vendaId?: number): Promise<void> {
+  await notificacaoRepository.liberarEsgotadas()
+  for (let i=0;i<limite;i++) {
+    const aviso = await notificacaoRepository.reservar(vendaId)
+    if (!aviso) break
+    try {
+      const atual = await montarMensagem(aviso.vendaId,aviso.status)
+      // Nunca reenviar para conta anonimizada ou endereço de e-mail que deixou de pertencer à conta.
+      if (!atual || (aviso.mensagem && aviso.mensagem.para !== atual.para)) {
+        await notificacaoRepository.encerrar(aviso,false); continue
+      }
+      const mensagem = aviso.mensagem ?? atual
+      if (!aviso.mensagem && !await notificacaoRepository.guardarMensagem(aviso,mensagem)) continue
+      await canalEmail.enviar({ ...mensagem, chaveIdempotencia: `pedido-aviso-${aviso.id}` })
+      await notificacaoRepository.encerrar(aviso,true)
+    } catch {
+      await notificacaoRepository.falhar(aviso)
+      console.error(`[email] venda ${aviso.vendaId}: aviso pendente; tentativa ${aviso.tentativas}`)
+    }
+  }
+}
+
+// O trigger grava o aviso junto da transação do histórico. Acordar o worker é apenas uma otimização.
 export function notificarMudancaStatus(vendaId: number, status: StatusAvisado): void {
-  void enviarAviso(vendaId, status).catch((err: unknown) => {
+  void processarAvisosPendentes(20,vendaId).catch((err: unknown) => {
     console.error(`[email] venda ${vendaId}: aviso de ${status} não enviado (${codigoCurto(err)})`)
   })
 }

@@ -600,6 +600,23 @@ export const pagamentoService = {
 
   async reconciliar(limite = 50): Promise<{ consultadas: number; erros: number }> {
     let consultadas = 0, erros = 0
+    for (const p of await pagamentoRepository.reservarSemCobranca(limite)) {
+      try {
+        const cob = p.metodo === 'cartao'
+          ? p.referencia ? await gatewayCartao.recuperarCheckout(p.referencia) : null
+          : await gatewayPix.recuperarCobrancaPix(p.id, p.vendaId, p.valor)
+        if (!cob) continue
+        const referencia = p.metodo === 'cartao' ? p.referencia : `pagamento-${p.id}`
+        if (cob.valor !== p.valor || cob.externalId !== referencia || cob.vendaId !== p.vendaId || cob.pagamentoId !== p.id) {
+          throw new Error('Vínculo da cobrança recuperada não confere.')
+        }
+        // Vincula só se ainda não tem cobrança. Não substituir um vínculo concorrente.
+        const vinculada = await pagamentoRepository.vincularCobranca(p.id, p.vendaId, p.valor, cob.cobrancaId)
+        if (vinculada) { await processarCobranca(cob.cobrancaId); consultadas++ }
+      } catch (err) {
+        erros++; console.error(`[reconciliacao] pagamento ${p.id} sem cobrança: ${codigoDoErro(err)}`)
+      }
+    }
     for (const evento of await pagamentoRepository.reservarEventosPendentes(limite)) {
       try { await processarAviso(evento.eventoId, evento.tipo, evento.cobrancaId) }
       catch (err) { erros++; console.error(`[reconciliacao] evento: ${codigoDoErro(err)}`) }

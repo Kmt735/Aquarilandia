@@ -9,6 +9,7 @@ export interface MensagemEmail {
   para: string
   assunto: string
   texto: string
+  chaveIdempotencia?: string
 }
 
 const urlResend = 'https://api.resend.com/emails'
@@ -24,6 +25,9 @@ if (env.nodeEnv === 'production' && !env.emailApiKey) {
 // As mensagens de erro nunca repetem o valor recebido (pode ser o e-mail do cliente ou o texto com o token).
 function validarMensagem(mensagem: MensagemEmail): void {
   const { para, assunto, texto } = mensagem
+  if (mensagem.chaveIdempotencia !== undefined && !/^[A-Za-z0-9:_-]{1,200}$/.test(mensagem.chaveIdempotencia)) {
+    throw new Error('Chave de idempotência de e-mail inválida.')
+  }
 
   // \r e \n no destinatário ou no assunto permitem injeção de cabeçalho: um "\r\nBcc: outro@..." escondido
   // no endereço viraria um destinatário extra. Recusa antes de qualquer outra coisa.
@@ -55,7 +59,8 @@ async function enviarPeloProvedor(mensagem: MensagemEmail, chave: string): Promi
   try {
     resposta = await fetch(urlResend, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: { Authorization: `Bearer ${chave}`, 'Content-Type': 'application/json', Accept: 'application/json',
+        ...(mensagem.chaveIdempotencia ? { 'Idempotency-Key': mensagem.chaveIdempotencia } : {}) },
       body: JSON.stringify({ from: remetente, to: [mensagem.para], subject: mensagem.assunto, text: mensagem.texto }),
       signal: AbortSignal.timeout(timeoutMs),
     })

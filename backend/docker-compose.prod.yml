@@ -10,10 +10,17 @@
 # simplesmente não publica. O Postgres fica numa rede interna (sem saída para a internet e sem porta no host).
 name: aquarilandia-prod
 
+x-logs: &logs
+  driver: local
+  options:
+    max-size: '10m'
+    max-file: '3'
+
 services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
+    logging: *logs
     environment:
       POSTGRES_USER: ${DB_USER:?Defina DB_USER no .env.producao}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no .env.producao}
@@ -24,7 +31,8 @@ services:
       - ./db/init:/docker-entrypoint-initdb.d:ro
     networks: [interna]
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      # O servidor temporário do bootstrap atende só no socket: esperar o TCP evita health prematuro.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
       interval: 5s
       timeout: 3s
       retries: 20
@@ -34,9 +42,33 @@ services:
       context: ..
       dockerfile: backend/Dockerfile
     restart: unless-stopped
-    # Todas as variáveis da app (NODE_ENV=production, DATABASE_URL com o host db, GATEWAY_*...). ENV_PRODUCAO só
-    # existe para o teste local apontar para outro arquivo; no servidor fica o padrão
-    env_file: ${ENV_PRODUCAO:-.env.producao}
+    logging: *logs
+    # Lista explícita: DB_PASSWORD do administrador NÃO entra no ambiente da app.
+    environment:
+      NODE_ENV: production
+      PORT: '3333'
+      DATABASE_URL: ${DATABASE_URL:?Defina DATABASE_URL}
+      DATABASE_SSL: ${DATABASE_SSL:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      CORS_ORIGIN: ${CORS_ORIGIN:?Defina CORS_ORIGIN}
+      FRONTEND_URL: ${FRONTEND_URL:?Defina FRONTEND_URL}
+      API_URL: ${API_URL:?Defina API_URL}
+      FRONTEND_DIST: /app/frontend-dist
+      IMAGENS_DIR: /var/lib/aquarilandia/imagens
+      GATEWAY_ACCESS_TOKEN: ${GATEWAY_ACCESS_TOKEN:?Defina GATEWAY_ACCESS_TOKEN}
+      GATEWAY_WEBHOOK_SECRET: ${GATEWAY_WEBHOOK_SECRET:?Defina GATEWAY_WEBHOOK_SECRET}
+      EMAIL_API_KEY: ${EMAIL_API_KEY:?Defina EMAIL_API_KEY}
+      EMAIL_REMETENTE: ${EMAIL_REMETENTE:?Defina EMAIL_REMETENTE}
+      MODO_DEMONSTRACAO: ${MODO_DEMONSTRACAO:-false}
+      PERMITIR_SIMULACAO_PIX: ${PERMITIR_SIMULACAO_PIX:-false}
+      FRETE_LOCAL_ATIVO: ${FRETE_LOCAL_ATIVO:-true}
+      FRETE_TABELA_JSON: ${FRETE_TABELA_JSON:-}
+      FRETE_TRANSPORTE_JSON: ${FRETE_TRANSPORTE_JSON:-}
+      MELHOR_ENVIO_ATIVO: ${MELHOR_ENVIO_ATIVO:-false}
+      MELHOR_ENVIO_TOKEN: ${MELHOR_ENVIO_TOKEN:-}
+      MELHOR_ENVIO_CEP_ORIGEM: ${MELHOR_ENVIO_CEP_ORIGEM:-}
+      MELHOR_ENVIO_EMAIL_CONTATO: ${MELHOR_ENVIO_EMAIL_CONTATO:-}
+      MELHOR_ENVIO_AMBIENTE: ${MELHOR_ENVIO_AMBIENTE:-producao}
     volumes:
       - imagens:/var/lib/aquarilandia/imagens
     # Decoder nativo: limites de processo complementam pixels/timeout/concorrência da API.
@@ -51,6 +83,7 @@ services:
   caddy:
     image: caddy:2.10-alpine
     restart: unless-stopped
+    logging: *logs
     ports:
       - '80:80'
       - '443:443'

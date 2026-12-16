@@ -6,6 +6,8 @@ import { estoqueService } from '../estoque/estoque.service.js'
 import { pagamentoService } from '../pagamentos/pagamento.service.js'
 import { vendaRepository } from './venda.repository.js'
 import { podeTransicionar } from './venda.transicoes.js'
+import { processarAvisosPendentes } from './vendaNotificacoes.js'
+export const tarefasNotificacao = { processar: processarAvisosPendentes }
 
 // Tarefas agendadas do módulo vendas (#32, D-16): a cada 5 minutos, cancela as vendas não pagas vencidas e devolve o
 // estoque (reconsultando o Pix antes, Lote 11), apaga as sessões e os links de recuperação de senha vencidos e tenta
@@ -170,6 +172,8 @@ async function rodarTarefas(): Promise<void> {
     } catch (err) {
       console.error(`[limpezas] rodada falhou: ${descreverErro(err)}`)
     }
+    try { await tarefasNotificacao.processar() }
+    catch { console.error('[email] rodada de avisos pendentes falhou') }
   } finally {
     rodando = false
   }

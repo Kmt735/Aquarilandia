@@ -61,8 +61,8 @@ describe('codigoDoErro', () => {
 })
 
 describe('gatewayPix (o seam dos testes)', () => {
-  it('expõe exatamente as três funções do gateway', () => {
-    assert.deepEqual(Object.keys(gatewayPix).sort(), ['consultarCobranca', 'criarCobrancaPix', 'estornar'])
+  it('expõe as operações do gateway, incluindo recuperação somente de leitura', () => {
+    assert.deepEqual(Object.keys(gatewayPix).sort(), ['consultarCobranca', 'criarCobrancaPix', 'estornar', 'recuperarCobrancaPix'])
     for (const fn of Object.values(gatewayPix)) assert.equal(typeof fn, 'function')
   })
 })

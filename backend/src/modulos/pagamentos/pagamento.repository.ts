@@ -410,6 +410,21 @@ export const pagamentoRepository = {
     return rows.map((p) => p.cobrancaId)
   },
 
+  async reservarSemCobranca(limite: number): Promise<{ id: number; vendaId: number; valor: number; metodo: string; referencia: string | null }[]> {
+    const { rows } = await db.query(
+      `WITH candidatos AS (
+         SELECT id FROM pagamentos WHERE gateway_cobranca_id IS NULL
+           AND criado_em < clock_timestamp() - interval '1 minute'
+           AND (reconsultado_em IS NULL OR reconsultado_em < clock_timestamp() - interval '5 minutes')
+         ORDER BY reconsultado_em NULLS FIRST, id LIMIT $1 FOR UPDATE SKIP LOCKED
+       ), reservados AS (
+         UPDATE pagamentos p SET reconsultado_em = clock_timestamp() FROM candidatos c
+         WHERE p.id = c.id RETURNING p.*
+       ) SELECT p.id, p.venda_id AS "vendaId", p.valor, COALESCE(p.metodo, 'pix') AS metodo,
+           c.referencia::text FROM reservados p LEFT JOIN pagamentos_checkout c ON c.pagamento_id=p.id`, [limite])
+    return rows
+  },
+
   async reservarEventosPendentes(limite: number): Promise<{ eventoId: string; tipo: string; cobrancaId: string }[]> {
     const { rows } = await db.query<{ eventoId: string; tipo: string; cobrancaId: string }>(
       `WITH candidatos AS (

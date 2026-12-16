@@ -5,13 +5,14 @@ import { env } from '../src/config/env.ts'
 import { authService } from '../src/modulos/auth/auth.service.ts'
 import { vendaRepository } from '../src/modulos/vendas/venda.repository.ts'
 import { escolherPagamento, montarResumo } from '../src/modulos/vendas/venda.service.ts'
-import { iniciarTarefasVendas } from '../src/modulos/vendas/venda.tarefas.ts'
+import { tarefasNotificacao, iniciarTarefasVendas } from '../src/modulos/vendas/venda.tarefas.ts'
 
 // Sem banco: as funções puras das compras do cliente (#33, #34) e o agendamento da tarefa (#32).
 // Nenhum caso chega a consultar o PostgreSQL: o que tocaria o banco é simulado.
 
 const nodeEnvOriginal = env.nodeEnv
 beforeEach(() => {
+  mock.method(tarefasNotificacao, 'processar', async () => {})
   mock.method(pagamentoService, 'reconciliar', async () => ({ consultadas: 0, erros: 0 }))
   mock.method(pagamentoService, 'listarEstornosPendentes', async () => [])
 })
@@ -92,7 +93,7 @@ describe('iniciarTarefasVendas (#32)', () => {
     mock.timers.tick(29999)
     assert.equal(busca.mock.callCount(), 0)
     mock.timers.tick(1)
-    for (let i = 0; i < 3; i++) await Promise.resolve()
+    await new Promise(resolve => setImmediate(resolve))
     assert.equal(busca.mock.callCount(), 1, 'primeira rodada aos 30 s')
 
     // O intervalo de 5 min chega com a primeira rodada ainda presa: não começa outra
@@ -100,14 +101,14 @@ describe('iniciarTarefasVendas (#32)', () => {
     assert.equal(busca.mock.callCount(), 1)
 
     liberar([])
-    for (let i = 0; i < 5; i++) await Promise.resolve()
+    await new Promise(resolve => setImmediate(resolve))
     assert.equal(sessoes.mock.callCount(), 1)
     assert.equal(tokens.mock.callCount(), 1)
 
     // Terminada a rodada, o próximo intervalo roda normalmente
     busca.mock.mockImplementation(async () => [])
     mock.timers.tick(300000)
-    for (let i = 0; i < 3; i++) await Promise.resolve()
+    await new Promise(resolve => setImmediate(resolve))
     assert.equal(busca.mock.callCount(), 2)
   })
 
@@ -123,7 +124,7 @@ describe('iniciarTarefasVendas (#32)', () => {
 
     iniciarTarefasVendas()
     mock.timers.tick(30000)
-    for (let i = 0; i < 10; i++) await Promise.resolve()
+    await new Promise(resolve => setImmediate(resolve))
     assert.equal(sessoes.mock.callCount(), 1)
     assert.deepEqual(log.mock.calls.map((c) => c.arguments), [['[expiracao] rodada falhou: 57P01']])
   })

@@ -187,6 +187,16 @@ const melhorEnvioToken = opcional('MELHOR_ENVIO_TOKEN')
 const melhorEnvioCepOrigem = opcional('MELHOR_ENVIO_CEP_ORIGEM')
 const melhorEnvioEmailContato = opcional('MELHOR_ENVIO_EMAIL_CONTATO')
 const melhorEnvioAmbiente = opcional('MELHOR_ENVIO_AMBIENTE') ?? 'producao'
+const modoDemonstracao = lerBooleana('MODO_DEMONSTRACAO')
+if (producao) {
+  if (modoDemonstracao) {
+    if (!gatewayAccessToken?.startsWith('abc_dev_')) throw new Error('MODO_DEMONSTRACAO exige chave de teste.')
+  } else {
+    if (!gatewayAccessToken?.startsWith('abc_prod_')) throw new Error('Vendas reais exigem GATEWAY_ACCESS_TOKEN de produção. Demonstração requer MODO_DEMONSTRACAO=true.')
+    if (permitirSimulacaoPix) throw new Error('Desative PERMITIR_SIMULACAO_PIX para vendas reais.')
+    if (melhorEnvioAtivo && melhorEnvioAmbiente !== 'producao') throw new Error('Vendas reais exigem Melhor Envio em producao.')
+  }
+}
 if (!['producao', 'sandbox'].includes(melhorEnvioAmbiente)) throw new Error('MELHOR_ENVIO_AMBIENTE precisa ser producao ou sandbox.')
 if (melhorEnvioAtivo) {
   if (!melhorEnvioToken || /\s|TROQUE|PLACEHOLDER/i.test(melhorEnvioToken)) throw new Error('Configure MELHOR_ENVIO_TOKEN antes de ativar a integração.')
@@ -226,4 +236,5 @@ export const env = {
   // Tabela local aprovada: ativa por padrão em produção, opcional nos testes/desenvolvimento.
   freteLocalAtivo: opcional('FRETE_LOCAL_ATIVO') === undefined ? nodeEnv === 'production' : lerBooleana('FRETE_LOCAL_ATIVO'),
   melhorEnvioAtivo, melhorEnvioToken, melhorEnvioCepOrigem, melhorEnvioEmailContato, melhorEnvioAmbiente,
+  modoDemonstracao,
 }

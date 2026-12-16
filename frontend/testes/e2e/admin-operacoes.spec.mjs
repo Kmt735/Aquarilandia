@@ -100,6 +100,8 @@ test('falha ao enviar foto no cadastro abre edição do produto criado e permite
     await page.getByRole('button', { name: 'Cadastrar item', exact: true }).click()
     const produto = await (await criacao).json()
     await expect(page).toHaveURL(new RegExp(`/admin/produtos/${produto.id}/editar$`))
+    // A URL muda antes de a consulta do item terminar. Só selecionar o arquivo no formulário de edição carregado.
+    await expect(page.getByRole('heading', { name: 'Editar: Produto com foto para reenviar', exact: true })).toBeVisible()
     await expect(page.getByText(/Produto cadastrado, mas não foi possível enviar a foto/)).toBeVisible()
     await page.getByLabel('Arquivo da foto').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer })
     await page.getByRole('button', { name: 'Enviar foto', exact: true }).click()

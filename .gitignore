@@ -16,3 +16,15 @@ API_Aquarilandia_Rotas.pdf
 # Relatórios locais de testes do navegador
 frontend/test-results/
 frontend/playwright-report/
+
+# Cópias com dados pessoais/credenciais. Migrations SQL continuam versionadas.
+backups/
+backups-*/
+*.dump
+*.backup
+*.bak
+*.tar.gz
+*.tgz
+*.sql.gz
+*.sql.zip
+__pycache__/

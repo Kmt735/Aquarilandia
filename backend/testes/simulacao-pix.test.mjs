@@ -10,7 +10,7 @@ import {
 
 // Lote 13, PASSO 3, sem banco: as duas travas da simulação de Pix (a variável e a chave de teste) e o aviso na subida.
 // As chaves são fictícias (só o prefixo importa); o .env nunca é lido.
-const original = { token: env.gatewayAccessToken, permitir: env.permitirSimulacaoPix, nodeEnv: env.nodeEnv, fetch: globalThis.fetch }
+const original = { token: env.gatewayAccessToken, permitir: env.permitirSimulacaoPix, nodeEnv: env.nodeEnv, modoDemonstracao: env.modoDemonstracao, fetch: globalThis.fetch }
 let chamadas
 beforeEach(() => {
   chamadas = []
@@ -21,7 +21,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   mock.restoreAll()
-  Object.assign(env, { gatewayAccessToken: original.token, permitirSimulacaoPix: original.permitir, nodeEnv: original.nodeEnv })
+  Object.assign(env, { gatewayAccessToken: original.token, permitirSimulacaoPix: original.permitir, nodeEnv: original.nodeEnv, modoDemonstracao: original.modoDemonstracao })
   globalThis.fetch = original.fetch
 })
 
@@ -43,7 +43,7 @@ describe('simulacaoPixPermitida: as duas travas', () => {
 
 describe('simularPagamentoPix em produção', () => {
   it('com as duas travas → chama o simulate-payment', async () => {
-    Object.assign(env, { nodeEnv: 'production', permitirSimulacaoPix: true, gatewayAccessToken: 'abc_dev_FICTICIA' })
+    Object.assign(env, { nodeEnv: 'production', modoDemonstracao: true, permitirSimulacaoPix: true, gatewayAccessToken: 'abc_dev_FICTICIA' })
     await simularPagamentoPix('pix_char_abc123')
     assert.equal(chamadas.length, 1)
     assert.match(chamadas[0].url, /\/transparents\/simulate-payment\?id=pix_char_abc123$/)

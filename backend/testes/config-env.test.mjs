@@ -23,7 +23,7 @@ const producao = {
   CORS_ORIGIN: 'https://cors-sentinela.example',
   FRONTEND_URL: 'https://frontend-sentinela.example',
   API_URL: 'https://api-sentinela.example',
-  GATEWAY_ACCESS_TOKEN: 'token-sentinela-do-gateway',
+  GATEWAY_ACCESS_TOKEN: 'abc_prod_token-sentinela-do-gateway',
   GATEWAY_WEBHOOK_SECRET: 'segredo-sentinela-do-webhook-com-mais-de-32-caracteres',
   // Lote 14a (D-54): obrigatórias em produção
   EMAIL_API_KEY: 'chave-sentinela-do-resend',
@@ -35,6 +35,23 @@ function sem(base, ...nomes) {
   for (const nome of nomes) delete copia[nome]
   return copia
 }
+
+describe('Separação entre vendas reais e demonstração', () => {
+  it('recusa chave de teste em produção comercial', async () => {
+    await naoSobe({ ...producao, GATEWAY_ACCESS_TOKEN:'abc_dev_fixture_modo' }, 'Vendas reais exigem')
+  })
+  it('recusa simulação ligada com chave real', async () => {
+    await naoSobe({ ...producao, PERMITIR_SIMULACAO_PIX:'true' }, 'Desative PERMITIR_SIMULACAO_PIX')
+  })
+  it('demonstração exige escolha explícita e chave de teste', async () => {
+    const r=await carregarEnv({ ...producao,MODO_DEMONSTRACAO:'true',GATEWAY_ACCESS_TOKEN:'abc_dev_fixture_modo',PERMITIR_SIMULACAO_PIX:'true' })
+    assert.equal(r.codigo,0,r.saida)
+    await naoSobe({ ...producao,MODO_DEMONSTRACAO:'true' }, 'MODO_DEMONSTRACAO exige chave de teste')
+  })
+  it('recusa sandbox logístico em vendas reais', async () => {
+    await naoSobe({ ...producao,MELHOR_ENVIO_ATIVO:'true',MELHOR_ENVIO_AMBIENTE:'sandbox' }, 'Vendas reais exigem Melhor Envio')
+  })
+})
 
 function executar(args, variaveis) {
   return new Promise((resolve) => {

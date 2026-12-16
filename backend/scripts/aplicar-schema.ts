@@ -12,6 +12,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import pg from 'pg'
+import { sqlSemTransacaoExterna } from '../src/utils/sqlMigracao.js'
 
 const url = process.env.DATABASE_URL
 if (!url || url.trim() === '') {
@@ -35,7 +36,7 @@ try {
     await cliente.query('BEGIN')
     try {
       for (const arquivo of arquivos) {
-        await cliente.query(readFileSync(join(pasta, arquivo), 'utf8'))
+        await cliente.query(sqlSemTransacaoExterna(readFileSync(join(pasta, arquivo), 'utf8')))
         console.log(`ok  ${arquivo}`)
       }
       await cliente.query('COMMIT')

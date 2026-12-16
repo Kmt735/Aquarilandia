@@ -42,7 +42,7 @@ export const test = base.extend({
       for (let n = 1; n <= 11; n++) await inserir(`Aquário Paginação ${String(n).padStart(2, '0')}`, 'aquarios', 5000 + n)
       await cliente.query("INSERT INTO categorias (nome,slug) VALUES ('Categoria API nova','categoria-api-nova')")
       for (const arquivo of ['15_orcamentos.sql', '21_vendas_idempotencia.sql', '22_pagamentos_estorno.sql',
-        '30_estoque.sql', '31_estoque_vendas.sql', '32_produto_imagem.sql', '33_estoque_consultas.sql', '34_pagamentos_reconciliacao.sql', '36_pagamentos_cartao.sql', '37_avaliacoes.sql']) {
+        '30_estoque.sql', '31_estoque_vendas.sql', '32_produto_imagem.sql', '33_estoque_consultas.sql', '34_pagamentos_reconciliacao.sql', '36_pagamentos_cartao.sql', '37_avaliacoes.sql', '38_operacao_segura.sql']) {
         await cliente.query(await readFile(new URL(`../../../backend/db/init/${arquivo}`, import.meta.url), 'utf8'))
       }
       const url = new URL(process.env.TEST_DATABASE_URL)
@@ -130,6 +130,15 @@ export const test = base.extend({
     }
   }, { scope: 'worker' }],
   baseURL: async ({ sistema }, use) => use(sistema.origem),
+  context: async ({ context }, use) => {
+    // Os testes usam apenas serviços locais/fixtures. Fontes, widgets e imagens externos não saem da máquina.
+    await context.route('**/*', route => {
+      const url = new URL(route.request().url())
+      if (['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname)) return route.continue()
+      return route.abort('blockedbyclient')
+    })
+    await use(context)
+  },
   limitesIsolados: [async ({ sistema }, use) => {
     // Cada cenário representa clientes independentes. Mantém os limites reais dentro do teste,
     // sem acumular cadastros/orçamentos de cenários anteriores no mesmo servidor de fixture.

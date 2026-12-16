@@ -86,6 +86,7 @@ A versão do Node vem do `engines` do `backend/package.json` (22.x).
 | `EMAIL_API_KEY` | `re_...` | **segredo**, chave do Resend. Obrigatória em produção |
 | `EMAIL_REMETENTE` | `Aquarilândia <onboarding@resend.dev>` | sem domínio verificado no Resend, o `onboarding@resend.dev` só entrega para o e-mail da própria conta do Resend |
 | `PERMITIR_SIMULACAO_PIX` | `true` | só para a demonstração com a chave de teste (`abc_dev_`). Senão, `false` |
+| `MODO_DEMONSTRACAO` | `true` | escolha explícita deste ambiente de demonstração; não usar na loja real |
 | `FRETE_TRANSPORTE_JSON` | *(vazio)* | sem tabela contratada, só a retirada na loja funciona |
 | `PORT` | *(não defina)* | o Render define sozinho e o backend lê `process.env.PORT` |
 | `DATABASE_SSL` | `false` | para a URL interna. Nos scripts locais com a URL externa, usar `true`, com validação padrão do certificado |

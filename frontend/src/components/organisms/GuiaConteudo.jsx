@@ -50,7 +50,7 @@ export function ItemEquipamento({ id, compacto = false, nivel = 3 }) {
 export function DicasPeixes({ compacto = false, nivel = 3, ids }) {
   const Titulo = `h${nivel}`
   return (
-    <ul className={compacto ? 'grid gap-3 sm:grid-cols-2' : 'grid gap-4 sm:grid-cols-2'}>
+    <ul className={compacto ? 'grid grid-cols-1 gap-3 sm:grid-cols-2' : 'grid grid-cols-1 gap-4 sm:grid-cols-2'}>
       {dicasPeixes.filter((d) => !ids || ids.includes(d.id)).map((d) => (
         <li key={d.id} className={compacto ? '' : 'rounded-card border border-border-strong bg-surface p-4'}>
           <Titulo className="text-h4">{d.titulo}</Titulo>
@@ -66,7 +66,7 @@ export function DicasPeixes({ compacto = false, nivel = 3, ids }) {
 // Do guia para o montador, já na etapa certa
 function IrParaMontador({ etapa, children }) {
   return (
-    <Button asChild>
+    <Button asChild className="h-auto min-h-11 max-w-full whitespace-normal py-2">
       <Link to={urlMontar(etapa)}>
         <ListChecks aria-hidden="true" />
         {children}
@@ -79,7 +79,7 @@ function IrParaMontador({ etapa, children }) {
 function PassoEquipamentos() {
   return (
     <>
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {equipamentos.map((item) => (
           <li key={item.id}>
             <ItemEquipamento id={item.id} />
@@ -100,7 +100,7 @@ function PassoEquipamentos() {
 function PassoCiclagem() {
   return (
     <>
-      <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-3">
+      <ol className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-3">
         {semanasCiclagem.map((s, i) => (
           <li key={s.semana}>
             <div aria-hidden="true" className="mb-3 flex items-center gap-2">
@@ -139,7 +139,7 @@ function PassoAgua() {
       <div>
         <h3 className="text-h4">Como e quando testar</h3>
         <p className="mt-1 max-w-[640px] text-pequeno text-text-muted">Pegue um pouco de água do aquário, siga a bula do kit e compare a cor com a tabela que vem na embalagem.</p>
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+        <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {frequenciaTestes.map((f) => (
             <li key={f.quando} className="rounded-xl border border-border bg-surface px-4 py-3 text-pequeno">
               <span className="block text-text-muted">{f.quando}</span>
