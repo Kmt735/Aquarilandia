@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, describe, it } from 'node:test'
@@ -15,6 +15,9 @@ mkdirSync(join(pasta, 'assets'), { recursive: true })
 writeFileSync(join(pasta, 'index.html'), '<!doctype html><title>Aquarilândia</title><div id="root"></div>')
 writeFileSync(join(pasta, 'assets', 'index-AbC123.js'), 'console.log("app")')
 writeFileSync(join(pasta, 'favicon.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>')
+for (const arquivo of ['robots.txt', 'sitemap.xml']) {
+  writeFileSync(join(pasta, arquivo), readFileSync(new URL(`../../frontend/public/${arquivo}`, import.meta.url)))
+}
 writeFileSync(join(pasta, '.env'), 'SEGREDO_DOTFILE=nao')
 writeFileSync(join(raiz, 'segredo.txt'), 'CONTEUDO_SECRETO_FORA_DA_PASTA')
 process.env.FRONTEND_DIST = pasta
@@ -53,6 +56,18 @@ describe('Site servido pelo backend (FRONTEND_DIST)', () => {
     }
     const categorias = await pedir('/api/categorias?pagina=abc')
     assert.equal(categorias.status, 400, 'a rota da API responde ela mesma')
+  })
+  it('robots.txt e sitemap.xml são arquivos públicos de rastreamento, sem cair no HTML do React', async () => {
+    const robots = await pedir('/robots.txt')
+    assert.equal(robots.status, 200)
+    assert.match(robots.tipo, /text\/plain/)
+    assert.match(robots.texto, /Sitemap: https:\/\/aquarilandia\.com\.br\/sitemap\.xml/)
+    const sitemap = await pedir('/sitemap.xml')
+    assert.equal(sitemap.status, 200)
+    assert.match(sitemap.tipo, /(?:application|text)\/xml/)
+    assert.match(sitemap.texto, /<loc>https:\/\/aquarilandia\.com\.br\/<\/loc>/)
+    assert.equal(sitemap.texto.includes('<div id="root">'), false)
+    assert.equal(sitemap.cache, 'no-cache')
   })
   it('GET /assets/<hash>.js → o arquivo, com cache longo; /assets/ que não existe → 404 (não vira HTML)', async () => {
     const r = await pedir('/assets/index-AbC123.js')
