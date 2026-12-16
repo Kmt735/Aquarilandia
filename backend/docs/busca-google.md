@@ -12,6 +12,9 @@ adicionados automaticamente a este arquivo quando a dona cadastra novos itens.
 O título inicial identifica a loja e São João del-Rei. A descrição existe no HTML
 inicial e as páginas podem substituí-la sem duplicar a tag. O conteúdo do site
 continua renderizado em React; isto não introduz renderização de conteúdo no servidor.
+O favicon principal usa a logo existente de 180 × 180 pixels em `/favicon.png`,
+um endereço estável sem hash do build. Sua exibição nas buscas depende de novo
+rastreamento e processamento pelo Google.
 
 Esta atualização não requer novas migrações ou troca de credenciais. Depois do
 commit/push, na VPS, em `~/Aquarilandia/backend`:
