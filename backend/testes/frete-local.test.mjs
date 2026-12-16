@@ -32,3 +32,22 @@ it('bairro consultado pelo CEP impede substituir tarifa por um bairro mais barat
   assert.throws(()=>calcularEntregaLocal({...local,bairroCep:'Colônia do Marçal',bairro:'Matosinhos'}),e=>e.statusCode===422)
   assert.throws(()=>calcularEntregaLocal({...local,bairroCep:'Local sem tarifa',bairro:'Matosinhos'}),e=>e.statusCode===422)
 })
+it('nomes postais com complemento usam o bairro aprovado sem confundir bairros vizinhos', () => {
+  for (const [bairroCep,bairro,valor] of [
+    ['Água Geral (Tejuco)','Água Geral',1000],
+    ['Águas Férreas (Tejuco)','Águas Férreas',1000],
+    ['Jardim Colônia (Colônia do Marçal)','Jardim Colônia',1400],
+    ['Vila São Vicente (Colônia do Marçal)','Vila São Vicente',1200],
+    ['Residencial São José Operário (Tejuco)','Residencial São José Operário',1000],
+    ['Parque São João Del Rey (Colônia do Marçal)','Parque São João del-Rei',1100],
+    ['Vila do Carmo (Colonia do Marçal)','Vila do Carmo',1000],
+  ]) {
+    assert.equal(calcularEntregaLocal({...local,bairroCep}).frete,valor,bairroCep)
+    assert.equal(calcularEntregaLocal({...local,bairroCep,bairro}).frete,valor,bairroCep)
+  }
+  for(const bairroCep of ['São Pedro (Colônia do Marçal)','Água Limpa','Centro (bairro desconhecido)']) {
+    assert.throws(()=>calcularEntregaLocal({...local,bairroCep}),e=>e.statusCode===422)
+  }
+  assert.throws(()=>calcularEntregaLocal({...local,bairroCep:'Jardim Colônia (Colônia do Marçal)',bairro:'Colônia do Marçal'}),e=>e.statusCode===422)
+  assert.throws(()=>calcularEntregaLocal({...local,bairroCep:'Residencial São José Operário (Tejuco)',bairro:'São José Operário'}),e=>e.statusCode===422)
+})

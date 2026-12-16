@@ -31,10 +31,33 @@ export const tarifasLocais = [
   ['Vista da Serra', 1300],
 ] as const
 
+// Variações postais conhecidas. Correspondência explícita: não remover complementos
+// arbitrariamente nem aproximar nomes, pois bairros vizinhos têm tarifas diferentes.
+const bairrosPostais = new Map([
+  ['agua geral tejuco', 'agua geral'],
+  ['aguas ferreas tejuco', 'aguas ferreas'],
+  ['jardim colonia colonia do marcal', 'jardim colonia'],
+  ['jardim america fabricas', 'jardim america'],
+  ['parque sao joao del rey', 'parque sao joao del rei'],
+  ['parque sao joao del rey colonia do marcal', 'parque sao joao del rei'],
+  ['parque sao joao del rei colonia do marcal', 'parque sao joao del rei'],
+  ['portal vila rica colonia do marcal', 'portal vila rica'],
+  ['recreio das alterosas colonia do marcal', 'recreio das alterosas'],
+  ['residencial sao jose operario tejuco', 'residencial sao jose operario'],
+  ['solar da serra colonia do marcal', 'solar da serra'],
+  ['sao francisco colonia do marcal', 'sao francisco'],
+  ['vila joao lombard fabricas', 'vila joao lombard'],
+  ['vila maria bonfim', 'vila maria'],
+  ['vila santo antonio matozinhos', 'vila santo antonio'],
+  ['vila sao paulo fabricas', 'vila sao paulo'],
+  ['vila sao vicente colonia do marcal', 'vila sao vicente'],
+  ['vila do carmo colonia do marcal', 'vila do carmo'],
+])
+
 export function normalizarBairro(valor: string): string {
   const chave = valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/^bairro /, '')
-  return chave === 'matozinhos' ? 'matosinhos' : chave === 'tejuco' ? 'tijuco' : chave
+  return bairrosPostais.get(chave) ?? (chave === 'matozinhos' ? 'matosinhos' : chave === 'tejuco' ? 'tijuco' : chave)
 }
 const tabela = new Map(tarifasLocais.map(([nome, valor]) => [normalizarBairro(nome), { nome, valor }]))
 
