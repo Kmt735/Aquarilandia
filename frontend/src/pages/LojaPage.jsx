@@ -116,7 +116,7 @@ export default function LojaPage() {
     : preco
       ? 'Tente uma faixa de preço maior ou remova o filtro de preço.'
       : f.disponibilidade === 'in'
-        ? 'Desmarque “Só em estoque” para ver também os esgotados (você pode pedir aviso quando chegar).'
+        ? 'Desmarque “Só em estoque” para ver também os esgotados (você pode consultar a reposição com a loja).'
         : undefined
 
   return (

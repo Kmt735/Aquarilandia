@@ -1,7 +1,7 @@
 import { CATALOGO_MOCK } from '../config/ambiente.js'
 import { consultarApi } from './api-publica.js'
 import { lerCategoria, lerEnvelope, normalizarProduto } from './catalogo-mapeamento.js'
-import { ErroApi, simularRede } from './http.js'
+import { ErroApi } from './http.js'
 import { faixasPreco } from '../data/categorias.js'
 import { ordenarItens } from '../utils/catalogo.js'
 
@@ -110,9 +110,3 @@ const consultaPadrao = CATALOGO_MOCK
   : consultarApi
 
 export const { listarCategorias, listarProdutos, listarPeixes, obterProduto, obterPeixe } = criarCatalogo(consultaPadrao)
-
-// Protótipo independente do catálogo público; ainda não existe POST /api/avise-me.
-export async function aviseMe({ itemId, email }) {
-  await simularRede(500)
-  return { itemId, email }
-}

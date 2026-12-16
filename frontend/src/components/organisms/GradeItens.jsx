@@ -9,7 +9,7 @@ import useWhatsApp from '../../hooks/useWhatsApp'
 // Grade de cards com os estados: carregando (skeleton), erro (com "Tentar de novo") e vazio útil (item 9)
 export default function GradeItens({ itens, carregando, erro, onRecarregar, onLimpar, assuntoWhatsApp, renderExtra, dica }) {
   const { adicionar } = useCart()
-  const { abrirAviseMe } = useUI()
+  const { abrirReposicao } = useUI()
   const abrirWhatsApp = useWhatsApp()
   const grade = 'grid grid-cols-1 gap-4 min-[520px]:grid-cols-2 lg:grid-cols-3 desk:gap-6'
 
@@ -65,7 +65,7 @@ export default function GradeItens({ itens, carregando, erro, onRecarregar, onLi
     <ul className={grade}>
       {itens.map((item) => (
         <li key={item.id} className="flex flex-col [&>article]:flex-1">
-          <CardItem item={item} onAdicionar={adicionar} onAviseMe={abrirAviseMe} nivelTitulo={2} />
+          <CardItem item={item} onAdicionar={adicionar} onConsultarReposicao={abrirReposicao} nivelTitulo={2} />
           {renderExtra?.(item)}
         </li>
       ))}

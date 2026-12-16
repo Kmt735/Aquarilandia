@@ -12,7 +12,7 @@ const COLUNAS = { 1: 'desk:grid-cols-2', 2: 'desk:grid-cols-3', 3: 'desk:grid-co
 // No celular vira uma fileira com rolagem lateral, para a página não ficar infinita (item 19).
 export default function Vitrine({ id, eyebrow, titulo, descricao, consulta, verTodos }) {
   const { adicionar } = useCart()
-  const { abrirAviseMe } = useUI()
+  const { abrirReposicao } = useUI()
   const { dados, carregando, erro, recarregar } = consulta
   const itens = (dados ?? []).slice(0, 3)
   const total = carregando ? 3 : itens.length
@@ -35,7 +35,7 @@ export default function Vitrine({ id, eyebrow, titulo, descricao, consulta, verT
               ))
             : itens.map((item) => (
                 <li key={item.id} className={`${celula} flex [&>*]:flex-1`}>
-                  <CardItem item={item} onAdicionar={adicionar} onAviseMe={abrirAviseMe} />
+                  <CardItem item={item} onAdicionar={adicionar} onConsultarReposicao={abrirReposicao} />
                 </li>
               ))}
           <li className={`${celula} ${total % 2 === 0 ? 'sm:col-span-2 desk:col-span-1' : ''}`}>

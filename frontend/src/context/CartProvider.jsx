@@ -23,7 +23,7 @@ function estadoInicial() {
 function problemaDaAdicao(resultado, qtdPedida, nome) {
   if (resultado.estado === 'removido') {
     return resultado.motivo === 'esgotado'
-      ? { titulo: 'Esse produto esgotou', mensagem: `Tiramos ${nome} do carrinho. Use "Avise-me quando chegar" na página do produto.` }
+      ? { titulo: 'Esse produto esgotou', mensagem: `Tiramos ${nome} do carrinho. Use "Consultar reposição" na página do produto.` }
       : { titulo: 'Esse produto saiu do catálogo', mensagem: `Tiramos ${nome} do carrinho.` }
   }
   const estoque = estoqueConhecido(resultado.item)
@@ -109,7 +109,7 @@ export default function CartProvider({ children }) {
     }
     const verCarrinho = { acao: 'Ver carrinho', onAcao: () => abrirPainel('carrinho') }
     if (item.emEstoque === false) {
-      toast(`${item.nome} não pode ser adicionado agora. Use "Avise-me quando chegar".`, { tipo: 'erro', titulo: 'Esse produto esgotou' }); return
+      toast(`${item.nome} não pode ser adicionado agora. Use "Consultar reposição".`, { tipo: 'erro', titulo: 'Esse produto esgotou' }); return
     }
     // Estoque conhecido (dados de demonstração) ou o teto de 99 por produto, descontando o que já está no carrinho
     const estoque = estoqueConhecido(item)

@@ -1,4 +1,4 @@
-import { Bell, ShoppingCart } from 'lucide-react'
+import { MessageCircle, ShoppingCart } from 'lucide-react'
 import { Link } from 'react-router'
 import Button from '../atoms/Button'
 import Imagem from '../atoms/Imagem'
@@ -10,7 +10,7 @@ import { urlItem } from '../../utils/rotas'
 // CARD ÚNICO de peixes e produtos (item 4 · consistência; item 34 · raciocínio indutivo; item 38 · ordem
 // foto → nome → preço → botão). O card inteiro abre os detalhes (link "esticado" no nome); os botões ficam
 // acima dessa camada e não disparam o clique do card.
-export default function CardItem({ item, onAdicionar, onAviseMe, nivelTitulo = 3 }) {
+export default function CardItem({ item, onAdicionar, onConsultarReposicao, nivelTitulo = 3 }) {
   const Titulo = `h${nivelTitulo}`
   const esgotado = item.disponibilidade === 'esgotado'
 
@@ -57,9 +57,9 @@ export default function CardItem({ item, onAdicionar, onAviseMe, nivelTitulo = 3
               <Button largo disabled aria-describedby={`${item.id}-esgotado`}>
                 Esgotado
               </Button>
-              <Button variant="secundario" largo onClick={() => onAviseMe?.(item)}>
-                <Bell aria-hidden="true" />
-                Avise-me quando chegar
+              <Button variant="secundario" largo onClick={() => onConsultarReposicao?.(item)}>
+                <MessageCircle aria-hidden="true" />
+                Consultar reposição
               </Button>
               <span id={`${item.id}-esgotado`} className="sr-only">
                 Este item está esgotado no momento.

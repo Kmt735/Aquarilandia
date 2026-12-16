@@ -5,7 +5,7 @@ import SeloDemonstracao from '../atoms/SeloDemonstracao'
 import WhatsAppFloat from '../atoms/WhatsAppFloat'
 import Carregando from '../molecules/Carregando'
 import AvaliacaoSiteModal from '../organisms/AvaliacaoSiteModal'
-import AviseMeModal from '../organisms/AviseMeModal'
+import ReposicaoModal from '../organisms/ReposicaoModal'
 import CartDrawer from '../organisms/CartDrawer'
 import Footer from '../organisms/Footer'
 import QuoteModal from '../organisms/QuoteModal'
@@ -69,7 +69,7 @@ export default function MainLayout() {
       <CartDrawer />
       {painel === 'busca' && <SearchBox />}
       {painel === 'orcamento' && <QuoteModal />}
-      {painel === 'avise-me' && <AviseMeModal />}
+      {painel === 'reposicao' && <ReposicaoModal />}
       {painel === 'avaliacao' && <AvaliacaoSiteModal />}
       <ToastStack />
       {/* No checkout o WhatsApp sai do caminho: a atenção fica na compra (item 29) */}

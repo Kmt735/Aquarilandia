@@ -1,4 +1,4 @@
-import { Bell, ShoppingCart } from 'lucide-react'
+import { MessageCircle, ShoppingCart } from 'lucide-react'
 import { useState } from 'react'
 import Button from '../atoms/Button'
 import Preco from '../atoms/Preco'
@@ -15,7 +15,7 @@ import { plural } from '../../utils/format'
 // ação primária "Adicionar ao carrinho" e secundária "Tirar dúvida no WhatsApp".
 export default function CaixaCompra({ item }) {
   const { adicionar, qtdNoCarrinho } = useCart()
-  const { abrirAviseMe } = useUI()
+  const { abrirReposicao } = useUI()
   const abrirWhatsApp = useWhatsApp()
   const [qtd, setQtd] = useState(1)
   const esgotado = item.disponibilidade === 'esgotado'
@@ -46,9 +46,9 @@ export default function CaixaCompra({ item }) {
           <Button tamanho="lg" disabled className="sm:flex-1">
             Esgotado
           </Button>
-          <Button tamanho="lg" variant="secundario" className="sm:flex-1" onClick={() => abrirAviseMe(item)}>
-            <Bell aria-hidden="true" />
-            Avise-me quando chegar
+          <Button tamanho="lg" variant="secundario" className="sm:flex-1" onClick={() => abrirReposicao(item)}>
+            <MessageCircle aria-hidden="true" />
+            Consultar reposição
           </Button>
         </div>
       ) : (

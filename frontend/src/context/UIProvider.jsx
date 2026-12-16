@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { UIContext } from './contexts'
 
-// Controla os painéis globais: carrinho, busca, orçamento, "Avise-me quando chegar" e "Avalie o site".
+// Controla os painéis globais: carrinho, busca, orçamento, "Consultar reposição" e "Avalie o site".
 // Guarda quem abriu o painel para devolver o foco a ele quando o painel fecha (teclado, item 25).
 export default function UIProvider({ children }) {
   const [painel, setPainel] = useState(null)
@@ -10,7 +10,7 @@ export default function UIProvider({ children }) {
     origem.current = document.activeElement
   }
   const [servicoOrcamento, setServicoOrcamento] = useState('')
-  const [itemAviseMe, setItemAviseMe] = useState(null)
+  const [itemReposicao, setItemReposicao] = useState(null)
   const [origemAvaliacao, setOrigemAvaliacao] = useState('aba')
 
   const abrirPainel = useCallback((nome) => {
@@ -23,10 +23,10 @@ export default function UIProvider({ children }) {
     setServicoOrcamento(servico)
     setPainel('orcamento')
   }, [])
-  const abrirAviseMe = useCallback((item) => {
+  const abrirReposicao = useCallback((item) => {
     lembrarOrigem()
-    setItemAviseMe(item)
-    setPainel('avise-me')
+    setItemReposicao(item)
+    setPainel('reposicao')
   }, [])
   // origem: 'aba' (lateral), 'rodape' ou 'pos-compra', para saber de onde vêm as respostas
   const abrirAvaliacao = useCallback((origem = 'aba') => {
@@ -45,8 +45,8 @@ export default function UIProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ painel, servicoOrcamento, itemAviseMe, origemAvaliacao, abrirPainel, fecharPaineis, abrirOrcamento, abrirAviseMe, abrirAvaliacao, devolverFoco }),
-    [painel, servicoOrcamento, itemAviseMe, origemAvaliacao, abrirPainel, fecharPaineis, abrirOrcamento, abrirAviseMe, abrirAvaliacao, devolverFoco],
+    () => ({ painel, servicoOrcamento, itemReposicao, origemAvaliacao, abrirPainel, fecharPaineis, abrirOrcamento, abrirReposicao, abrirAvaliacao, devolverFoco }),
+    [painel, servicoOrcamento, itemReposicao, origemAvaliacao, abrirPainel, fecharPaineis, abrirOrcamento, abrirReposicao, abrirAvaliacao, devolverFoco],
   )
 
   return <UIContext value={value}>{children}</UIContext>
