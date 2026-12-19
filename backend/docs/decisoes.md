@@ -4,6 +4,12 @@ Registro do que foi decidido no backend, por quê e quando, para ninguém precis
 Mudou uma decisão? Edite o item **no mesmo PR da mudança** e registre a nova data.
 Convenções de código, rotas e banco ficam no [`api.md`](../api.md); aqui fica só o porquê.
 
+**Contexto:** as decisões abaixo preservam suas datas e hipóteses. Para operar a loja,
+use o [índice atual](../../docs/README.md). Em 16/12/2026, os avisos de status passaram
+a usar a fila persistente da migração 38 (veja [transição](entrega-seguranca.md)); isso
+complementa a descrição original de e-mail da D-54. A atualização da D-28 abaixo registra
+a substituição do aviso de reposição simulado pelo contato real com o atendimento.
+
 ---
 
 ## Arquitetura
@@ -388,7 +394,7 @@ Convenções de código, rotas e banco ficam no [`api.md`](../api.md); aqui fica
 - **Decisão:** `GET /api/categorias` consulta a tabela `categorias`, retorna `{ itens, total }` com
   itens `{ id, nome, slug }` e ordena por `id`. Query `pagina`/`limite` com padrões 1/20 e teto local de 100.
 - **Motivo:** o incremento foi explicitamente solicitado com o contrato de listas do
-  [`API_Aquarilandia_Rotas.pdf`](../../API_Aquarilandia_Rotas.pdf), páginas 1–2. Ele diverge da exceção anterior
+  `API_Aquarilandia_Rotas.pdf` (referência histórica não distribuída neste repositório), páginas 1–2. Ele diverge da exceção anterior
   de array simples em `api.md`; a alteração vale somente para categorias. O formato de erros permanece o da
   API existente (`AppError`/`errorHandler`), sem a migração global para `erro`/`mensagem` proposta no PDF.
 - **Impacto:** apenas categorias ganham controller/service/repository em `modulos/catalogo`; o restante do
@@ -667,6 +673,12 @@ Convenções de código, rotas e banco ficam no [`api.md`](../api.md); aqui fica
 - **Impacto:** estoque (Dev 2).
 
 ### D-28 — "Avise-me quando chegar"
+
+**Atualização em 16/12/2026:** o protótipo de cadastro foi retirado. O fluxo atual é
+**Consultar reposição**, com mensagem de WhatsApp identificando o produto. Não existe
+lista de interesses no painel nem e-mail automático de reposição. As propostas anteriores
+abaixo são preservadas como histórico e não descrevem uma funcionalidade concluída.
+
 - **Data:** 19/10/2026
 - **Decisão:** responsabilidade do Dev 2 (catálogo/estoque). Para 19/11 o pedido de aviso é salvo e a loja vê a
   lista no painel; o e-mail automático entra depois. O serviço de e-mail (`utils/email.ts`) entra na entrega (D-09),

@@ -1,12 +1,14 @@
 # Geração dos arquivos de documentação
 
-A fonte do relatório é `docs/fontes/DOCUMENTACAO_COMPLETA_AQUARILANDIA.md`. Os detalhes de código ficam em `docs/fontes/ANEXO_TECNICO_AQUARILANDIA.md` e são incorporados ao mesmo PDF, como Apêndice A. O único arquivo de leitura e entrega é `docs/DOCUMENTACAO_COMPLETA_AQUARILANDIA.pdf`.
+A fonte do relatório é `docs/fontes/DOCUMENTACAO_COMPLETA_AQUARILANDIA.md`. Os detalhes de código ficam em `docs/fontes/ANEXO_TECNICO_AQUARILANDIA.md` e são incorporados ao mesmo PDF, como Apêndice A. O PDF versionado e destino da exportação é [Documentacao_Aquarilandia.pdf](../Documentacao_Aquarilandia.pdf). O nome da fonte Markdown não precisa ser igual ao nome do PDF.
+
+Este é o material acadêmico. Para o estado operacional atual, consulte o [índice](../README.md). A geração do PDF é manual: editar um roteiro de operação não atualiza automaticamente o PDF versionado. Não declare o PDF sincronizado sem regenerá-lo e conferir o resultado.
 
 A composição segue a ABNT NBR 14724:2024 e o [Manual de normalização de trabalhos acadêmicos do CEFET-MG, 3. ed., 2025](https://repositorio.cefetmg.br/server/api/core/bitstreams/dcc67c14-b1bc-4820-8c7c-b5111fc07bc6/content). O texto é preto, com Arial 12, entrelinhas 1,5, recuo de parágrafo de 1,25 cm e margens superior/esquerda de 3 cm e inferior/direita de 2 cm. Fontes, notas, quadros e transcrições extensas usam tamanho 10 e espaço simples. As ilustrações preservam as cores do material visual.
 
 Capa, folha de rosto, resumos e palavras-chave são editados em `docs/fontes/ELEMENTOS_PRE_TEXTUAIS.json`. Não acrescente orientador, nome da parceira, CNPJ ou aprovação sem uma fonte que os confirme.
 
-Use Python 3 com as bibliotecas de `requirements.txt`, as dependências do frontend já instaladas e um Chromium disponível. As bibliotecas Python são exclusivas da documentação; podem ser instaladas em um ambiente virtual, sem alterar a aplicação:
+Use Python 3 com as bibliotecas de `requirements.txt`, Node 22, as dependências do frontend já instaladas e um Chromium disponível. As bibliotecas Python são exclusivas da documentação; podem ser instaladas em um ambiente virtual, sem alterar a aplicação:
 
 ```bash
 python -m venv /tmp/aquarilandia-documentacao-venv

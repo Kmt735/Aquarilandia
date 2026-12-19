@@ -1,6 +1,9 @@
 # Banco e AbacatePay para vendas reais
 
-Este roteiro complementa [o deploy com Docker e Caddy](deploy.md). Publicar a aplicação com
+Este roteiro descreve a preparação/configuração para vendas reais. Para atualizar a
+loja que já está instalada, use [manutenção da VPS](../../docs/operacao/manutencao.md).
+A implantação inicial de referência está em [Docker e Caddy](deploy.md), marcada como histórica.
+Publicar a aplicação com
 `NODE_ENV=production` não transforma uma chave de teste em uma integração financeira real.
 
 ## Informações necessárias

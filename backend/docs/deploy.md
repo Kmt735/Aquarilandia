@@ -1,19 +1,18 @@
 # Deploy — Aquarilândia no ar (VPS + Docker + Caddy)
 
-**Instalação atual (HostGator, Ubuntu 22.04):** para atualizar a loja existente,
-siga [Publicação das correções de segurança](entrega-seguranca.md). Este guia abaixo
-preserva também o roteiro histórico de primeira instalação/demonstração.
+**Roteiro histórico de primeira instalação e demonstração.** Mantém comandos e hipóteses
+originais de Hostinger/Ubuntu 24.04 e Dev mode; não descreve uma atualização de rotina da loja.
 
-Para **vendas reais**, siga também [Banco e AbacatePay de produção](producao-real.md).
-As etapas de dados e pagamentos de demonstração deste guia usam Dev mode e não habilitam cobranças reais.
+A instalação existente usa HostGator/Ubuntu 22.04. Para ela, siga a
+[manutenção atual da VPS](../../docs/operacao/manutencao.md), a
+[preparação para vendas reais](producao-real.md) e as [regras atuais de entrega](../../docs/operacao/loja.md).
+A [transição de segurança](entrega-seguranca.md) aplica-se apenas ao ambiente que ainda
+precisar dessa preparação, não a toda publicação.
 
-Antes da primeira publicação, leia [correções e contratos de 17/11/2026](correcoes-pre-deploy-2026-11-17.md).
-Retirada e transporte: [migração 35, cadastro de embalagens e tarifas por serviço](entrega-logistica-2026-11-17.md).
-Sem tabela comercial aprovada, deixe `FRETE_TRANSPORTE_JSON` vazia: somente retirada fica disponível em produção.
+Não substitua configuração real por exemplos de demonstração, não habilite simulação
+na loja e não reaplique passos de criação/reset de banco ao volume existente.
 
-Roteiro para colocar o site no ar, num VPS Ubuntu (Hostinger) com domínio próprio. Siga **na ordem**, sem pular
-passo. Cada bloco de comandos diz onde rodar: **no seu computador** ou **no servidor**. Decisão e motivos: D-53, em
-`docs/decisoes.md`.
+## Roteiro original — contexto histórico
 
 O que fica no ar, num servidor só:
 

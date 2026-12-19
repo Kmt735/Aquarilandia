@@ -4,7 +4,7 @@ Anexo técnico de arquitetura e implementação
 
 CEFET-MG · Campus Varginha · Novembro de 2026
 
-Este anexo preserva a documentação de código da consolidação de 23/11/2026, com referência ao checkout 50e5924. Resultados de testes mantêm as datas e os escopos dos relatórios originais. Este conteúdo integra o Apêndice A de DOCUMENTACAO_COMPLETA_AQUARILANDIA.pdf, na pasta docs.
+Este anexo preserva a documentação de código da consolidação de 23/11/2026, com referência ao checkout 50e5924. Resultados de testes mantêm as datas e os escopos dos relatórios originais. Este conteúdo integra o Apêndice A de Documentacao_Aquarilandia.pdf, na pasta docs.
 
 ---
 
@@ -48,7 +48,7 @@ Aquarilandia/
     api.md
   docs/
     prototipo-v4.html
-    DOCUMENTACAO_COMPLETA_AQUARILANDIA.pdf
+    Documentacao_Aquarilandia.pdf
     fontes/
     visuais/
     ferramentas/

@@ -1,5 +1,11 @@
 # Publicação das correções de segurança — dezembro de 2026
 
+**Transição específica de segurança de dezembro, não checklist de todo deploy.** Depois
+que a migração e a separação de credenciais estiverem aplicadas, use a
+[manutenção de rotina](../../docs/operacao/manutencao.md). Resultados e pendências
+registrados abaixo descrevem a revisão em sua data; regras comerciais atuais estão no
+[guia da loja](../../docs/operacao/loja.md).
+
 Este roteiro é para a instalação existente na VPS HostGator, Ubuntu 22.04, com
 site/API no mesmo domínio, Caddy e PostgreSQL 17 no Docker. As correções locais
 precisam ser enviadas ao repositório antes de executar os passos na VPS.

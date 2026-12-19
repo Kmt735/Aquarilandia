@@ -85,12 +85,12 @@ try{
   await page.setViewportSize({width:390,height:844});
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
   if(overflow) throw new Error('A composição móvel apresentou rolagem horizontal.');
-  const destination=join(root,`docs/${name}.pdf`);
+  const destination=join(root,'docs/Documentacao_Aquarilandia.pdf');
   const pending=destination+'.tmp';
   writeFileSync(pending,bytes);
   renameSync(pending,destination);
   unlinkSync(pdfPath);
-  console.log(`PDF único atualizado: ${name}.pdf`);
+  console.log('PDF único atualizado: docs/Documentacao_Aquarilandia.pdf');
   console.log('Arial preta, sumário, listas, paginação acadêmica, imagens e apêndice conferidos.');
  }
 }finally{await browser.close();}

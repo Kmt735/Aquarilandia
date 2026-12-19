@@ -2,7 +2,14 @@
 
 Documento de referência para os dois devs do backend. **Leia antes de abrir um PR.**
 
-Entrega e retirada: [novo contrato de unidade, embalagem e serviços de frete](docs/entrega-logistica-2026-11-17.md).
+**Leitura atual:** [índice da documentação](../docs/README.md), [operação da loja](../docs/operacao/loja.md)
+e [manutenção da VPS](../docs/operacao/manutencao.md). Este arquivo reúne convenções,
+contratos por endpoint e propostas históricas; leia os títulos/datas e confira os handlers
+atuais antes de usar exemplos antigos como contrato global. O PDF original
+`API_Aquarilandia_Rotas.pdf`, citado como fonte histórica, não é distribuído no repositório.
+
+Entrega atual: [guia da loja](../docs/operacao/loja.md#entrega-e-retirada).
+[Contrato inicial de logística](docs/entrega-logistica-2026-11-17.md) preservado como histórico.
 
 Atualização de segurança de 17/11/2026: [contratos alterados, reconciliação e preparação do deploy](docs/correcoes-pre-deploy-2026-11-17.md).
 Se precisar fugir de alguma regra, combine antes e atualize este arquivo no mesmo PR.
@@ -406,7 +413,7 @@ GET /api/clientes?pagina=1&limite=20
 ### Categorias — contrato implementado em 25/10/2026
 
 `GET /api/categorias` consulta o PostgreSQL e segue o envelope de listas do
-[`API_Aquarilandia_Rotas.pdf`](../API_Aquarilandia_Rotas.pdf), página 1, e o acesso público da página 2:
+`API_Aquarilandia_Rotas.pdf` (referência histórica não distribuída neste repositório), página 1, e o acesso público da página 2:
 
 ```http
 GET /api/categorias?pagina=1&limite=1
@@ -443,7 +450,7 @@ Testes e execução: [`testes/README.md`](testes/README.md).
 ### Categorias — detalhe e administração implementados em 25/10/2026
 
 As quatro rotas complementam a listagem existente, conforme a página 2 do
-[`API_Aquarilandia_Rotas.pdf`](../API_Aquarilandia_Rotas.pdf). O DTO de leitura, criação e edição é sempre
+`API_Aquarilandia_Rotas.pdf` (referência histórica não distribuída neste repositório). O DTO de leitura, criação e edição é sempre
 `{ id, nome, slug }`, com ID numérico do PostgreSQL. A listagem mantém `{ itens, total }`, paginação e ordem por ID.
 
 | Método e caminho | Acesso | Corpo | Sucesso |
@@ -511,7 +518,7 @@ e peixes. Não há mudança de schema/seed nem de consumidores do frontend.
 ### Produtos — listagem pública implementada em 25/10/2026
 
 `GET /api/produtos` consulta `produtos` e `categorias` no PostgreSQL, sempre com `produtos.ativo = true`.
-Segue o envelope e os filtros gerais do [`API_Aquarilandia_Rotas.pdf`](../API_Aquarilandia_Rotas.pdf), páginas 1–3.
+Segue o envelope e os filtros gerais do `API_Aquarilandia_Rotas.pdf` (referência histórica não distribuída neste repositório), páginas 1–3.
 O seed atual cria categorias, mas não produtos: sem cadastro no banco, a resposta é `{ "itens": [], "total": 0 }`.
 
 Exemplo ilustrativo para um banco com três produtos ativos correspondentes ao filtro:
@@ -629,7 +636,7 @@ reutilizar o helper de GET público que usa `credentials: omit`.
 
 ### Produtos — filtros técnicos implementados em 25/10/2026
 
-Os filtros da página 3 do [`API_Aquarilandia_Rotas.pdf`](../API_Aquarilandia_Rotas.pdf) usam as colunas existentes
+Os filtros da página 3 do `API_Aquarilandia_Rotas.pdf` (referência histórica não distribuída neste repositório) usam as colunas existentes
 das fichas, sem mudar schema ou DTO. Exemplo:
 
 ```http
@@ -904,7 +911,7 @@ contagens, repetição, falhas reais e as duas ordens de PATCH/DELETE. Decisão 
 ### Produtos — detalhe público implementado em 25/10/2026
 
 `GET /api/produtos/:id` consulta o produto ativo e sua ficha técnica no PostgreSQL, conforme a página 2 do
-[`API_Aquarilandia_Rotas.pdf`](../API_Aquarilandia_Rotas.pdf). O ID é o mesmo inteiro numérico da listagem,
+`API_Aquarilandia_Rotas.pdf` (referência histórica não distribuída neste repositório). O ID é o mesmo inteiro numérico da listagem,
 entre 1 e 2147483647 (`SERIAL`). IDs textuais, zero, negativos, decimais, notação exponencial, espaços e zeros
 à esquerda retornam `400 { erro, detalhes: { id: ... } }`, sem consultar o banco. Não há fallback para mocks.
 
@@ -982,7 +989,7 @@ Os atalhos de peixes seguem as regras abaixo; imagens por upload e movimentaçõ
 
 ### Peixes — atalhos públicos implementados em 25/10/2026
 
-Conforme a página 3 do [`API_Aquarilandia_Rotas.pdf`](../API_Aquarilandia_Rotas.pdf), peixe é produto da categoria
+Conforme a página 3 do `API_Aquarilandia_Rotas.pdf` (referência histórica não distribuída neste repositório), peixe é produto da categoria
 `peixes`; não existe um ID ou cadastro público separado. `GET /api/peixes` e `GET /api/peixes/:id` consultam
 `produtos`, `categorias` e `peixes`, exigindo produto ativo, slug `peixes` e ficha existente (`INNER JOIN`).
 

@@ -1,7 +1,9 @@
 # Deploy: backend no Render, frontend na Vercel
 
-Alternativa ao deploy da VPS (`backend/docs/deploy.md`). Aqui o site (frontend) fica na Vercel, a API (backend) num
-Web Service do Render e o banco num Postgres do Render.
+**Alternativa acadêmica, não a instalação atual da loja.** A operação HostGator com
+Docker/Caddy é documentada em [manutenção da VPS](operacao/manutencao.md).
+Neste roteiro de demonstração, o frontend fica na Vercel, a API em um Web Service
+do Render e o banco em um Postgres do Render.
 
 Este roteiro é para **demonstração acadêmica nos planos gratuitos**, com pagamentos em Dev mode. Não habilite
 pagamentos reais nem contrate serviços pagos para seguir os passos. As URLs mostradas são exemplos até que os

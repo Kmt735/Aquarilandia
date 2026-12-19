@@ -1,6 +1,20 @@
 # Unidade de retirada e cálculo de transporte — 17/11/2026
 
-## Atualização comercial de 07/12/2026
+## Situação atual em 16/12/2026
+
+Use [o guia atual da loja](../../docs/operacao/loja.md#entrega-e-retirada) para operação.
+As tarifas locais seguem a tabela Aquarilândia Centro de 16/12, incluindo bairros sem
+cotação e aliases postais explícitos. Retirada e origem de postagem nacional continuam
+em Matosinhos. A tabela está em `src/modulos/vendas/frete.local.ts`.
+
+O envio nacional atual é cotado pela API do Melhor Envio quando habilitada e com
+embalagens válidas, limitado a Correios e Jadlog. O adaptador envia produtos e quantidades
+e preserva os pacotes retornados pelo provedor; não presuma um volume por unidade.
+As fórmulas e a tabela contratual descritas no contrato inicial abaixo referem-se ao
+adaptador legado `frete.transporte.ts`, não à cotação online do Melhor Envio.
+O site não compra nem imprime etiquetas; a equipe faz essa operação no Melhor Envio.
+
+## Atualização comercial de 07/12/2026 e tabela de 09/12 — registro histórico
 
 Novas compras online passam a aceitar retirada somente em Matosinhos, de segunda a sexta,
 das 9h às 18h. A preparação informada ao cliente é uma estimativa de cerca de 40 minutos
@@ -28,17 +42,18 @@ Localidades desconhecidas, distritos e zona rural sem preço explícito continua
 cotação automática. O preço nunca vem do navegador, e o total é recalculado antes da
 baixa de estoque. Não são criadas tarifas para localidades ausentes na tabela.
 
-Envios nacionais não possuem conta, contrato ou tabela definidos; peso e medidas das
-embalagens também não foram fornecidos. O cálculo nacional permanece indisponível em
-produção sem configuração. Peixes continuam restritos a entrega municipal ou retirada.
-O texto público não promete envio nacional disponível para todos os produtos.
+Naquele momento, o envio nacional ainda aguardava conta/tabela e embalagens. Essa
+pendência histórica foi substituída pela integração Melhor Envio descrita na situação
+atual acima. Peixes continuam restritos a entrega municipal ou retirada.
 
 As seções abaixo documentam a implementação inicial e seu histórico de validação; a regra
 atual de novas retiradas prevalece sobre as referências antigas à escolha de duas unidades.
 
 Implementação local, sem deploy. A loja informou que ainda não há conta, contrato ou tabela de frete. O cálculo está implementado para **tarifas contratadas configuráveis**, sem depender de uma API externa. Não existe cotação online de Correios/transportadora nesta implementação. A tabela de transporte descrita abaixo permanece para envios convencionais; a entrega local agora segue a atualização comercial acima.
 
-## Retirada
+## Contrato inicial de 17/11/2026 — histórico, não instrução de operação atual
+
+### Retirada
 
 O checkout exige Centro ou Matosinhos. `POST /api/vendas` com `retirada:true` exige `unidadeRetirada:"centro"|"matosinhos"`; ausência ou unidade desconhecida retorna 422. Frete é zero. Peixes e pedidos mistos podem ser retirados por clientes de qualquer cidade.
 
