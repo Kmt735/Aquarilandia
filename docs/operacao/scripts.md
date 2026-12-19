@@ -54,6 +54,23 @@ O package.json não contém uma entrada npm para `dados-demo.ts`: o uso é docum
 [apresentação local](../../backend/docs/apresentacao-local.md) e nos roteiros de demonstração.
 Esse texto histórico não autoriza apontar o script para a loja real.
 
+## Variantes das logos do frontend
+
+[otimizar-logos.mjs](../../frontend/scripts/otimizar-logos.mjs), executado da raiz com
+`node frontend/scripts/otimizar-logos.mjs`, recria as quatro variantes WebP das logos
+clara/escura, com 96 e 192 pixels de altura. Usa o Sharp já declarado no backend;
+requer suas dependências instaladas e não baixa pacotes. Não altera os PNGs originais.
+
+As imagens menores preservam o desenho e a transparência e usam codificação WebP
+sem perdas após o redimensionamento. `LogoCompleto.jsx` seleciona a variante conforme
+a densidade da tela, mantendo o tamanho visual do rodapé e a troca claro/escuro.
+O build do frontend usa os WebPs versionados: não executa esse gerador nem depende
+de instalar o Sharp no frontend. Após mudar a marca, regenere e confira os dois temas.
+
+Na otimização, os dois PNGs emitidos anteriormente somavam 1.003.727 bytes; as quatro
+variantes somam 69.070 bytes (redução de 93,12% nesse conjunto distribuído).
+Isso não é uma redução de 93% em todas as requisições do site ou no JavaScript.
+
 ## Scripts de documentação
 
 Os geradores em `docs/ferramentas/` criam visuais/PDF acadêmico e podem substituir esses
