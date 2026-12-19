@@ -41,18 +41,20 @@ export function limitesPreco({ min, max, preco } = {}) {
 
 // Injeção apenas da consulta permite testar o contrato sem mocks de catálogo em produção.
 export function criarCatalogo(consultar = consultarApi) {
-  async function todasPaginas(caminho, parametros) {
+  async function todasPaginas(caminho, parametros, { signal } = {}) {
     const itens = []
     for (let pagina = 1; ; pagina++) {
-      const resposta = lerEnvelope(await consultar(caminho, { ...parametros, pagina, limite: 100 }))
+      signal?.throwIfAborted()
+      const resposta = lerEnvelope(await consultar(caminho, { ...parametros, pagina, limite: 100 }, { signal }))
       itens.push(...resposta.itens)
       if (itens.length >= resposta.total || !resposta.itens.length) return itens
     }
   }
-  async function listarCategorias() {
-    return (await todasPaginas('/categorias', {})).map(lerCategoria)
+  async function listarCategorias(opcoes) {
+    return (await todasPaginas('/categorias', {}, opcoes)).map(lerCategoria)
   }
-  async function listar(filtros = {}, peixes = false) {
+  async function listar(filtros = {}, peixes = false, { signal, categorias: categoriasProntas } = {}) {
+    signal?.throwIfAborted()
     const pagina = inteiro(filtros.pagina, 1, 2147483647)
     const limite = inteiro(filtros.limite, 9, 100)
     const ordem = escolher(filtros.ordem, Object.keys(ORDENS))
@@ -61,7 +63,7 @@ export function criarCatalogo(consultar = consultarApi) {
     const faixa = minimo !== undefined || maximo !== undefined
     if (filtros.agua && !AGUA_API[filtros.agua]) throw new ErroApi('Filtro inválido.')
     // Peixes já trazem categoria e ficha no próprio DTO; metadados do menu são independentes.
-    const categorias = peixes ? [] : await listarCategorias()
+    const categorias = peixes ? [] : categoriasProntas ?? await listarCategorias({ signal })
     const parametros = { busca: filtros.busca?.trim() || undefined }
     if (filtros.agua) parametros.tipo_agua = AGUA_API[filtros.agua]
     if (peixes) {
@@ -82,13 +84,13 @@ export function criarCatalogo(consultar = consultarApi) {
     // Nesses casos, filtra o conjunto completo, nunca somente uma página do servidor.
     const local = Boolean((!peixes && disponibilidade) || ordem === 'z-a' || (peixes && (faixa || (ordem && !['padrao', 'a-z'].includes(ordem)))))
     if (local) {
-      let itens = (await todasPaginas(caminho, parametros)).map((p) => normalizarProduto(p, categorias))
+      let itens = (await todasPaginas(caminho, parametros, { signal })).map((p) => normalizarProduto(p, categorias))
       if (disponibilidade) itens = itens.filter((p) => p.emEstoque === ['in', 'disponivel'].includes(disponibilidade))
       if (peixes && faixa) itens = itens.filter((p) => p.preco >= (minimo ?? 0) && p.preco <= (maximo ?? Infinity))
       itens = ordenarItens(itens, ordem ?? 'a-z')
       return { itens: itens.slice((pagina - 1) * limite, pagina * limite), total: itens.length, pagina, totalPaginas: Math.max(1, Math.ceil(itens.length / limite)) }
     }
-    const resposta = lerEnvelope(await consultar(caminho, { ...parametros, pagina, limite }))
+    const resposta = lerEnvelope(await consultar(caminho, { ...parametros, pagina, limite }, { signal }))
     return { itens: resposta.itens.map((p) => normalizarProduto(p, categorias)), total: resposta.total, pagina, totalPaginas: Math.max(1, Math.ceil(resposta.total / limite)) }
   }
   async function obter(id, caminho) {
@@ -98,7 +100,7 @@ export function criarCatalogo(consultar = consultarApi) {
   }
   return {
     listarCategorias,
-    listarProdutos: (filtros) => listar(filtros), listarPeixes: (filtros) => listar(filtros, true),
+    listarProdutos: (filtros, opcoes) => listar(filtros, false, opcoes), listarPeixes: (filtros, opcoes) => listar(filtros, true, opcoes),
     obterProduto: (id) => obter(id, '/produtos'), obterPeixe: (id) => obter(id, '/peixes'),
   }
 }

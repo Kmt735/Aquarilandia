@@ -6,10 +6,9 @@ import Kbd from '../atoms/Kbd'
 import WhatsAppIcon from '../icons/WhatsAppIcon'
 import SearchResult from '../molecules/SearchResult'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import useConsulta from '../../hooks/useConsulta'
+import useBusca from '../../hooks/useBusca'
 import useUI from '../../hooks/useUI'
 import useWhatsApp from '../../hooks/useWhatsApp'
-import { buscar } from '../../utils/busca'
 
 // Item 33 lupa · H7 atalho "/" · combobox com setas ↑↓ e Enter · H9 busca vazia sempre oferece uma saída
 export default function SearchBox() {
@@ -20,7 +19,7 @@ export default function SearchBox() {
   const abrirWhatsApp = useWhatsApp()
 
   const termo = consulta.trim()
-  const { dados, carregando, erro, recarregar } = useConsulta(() => buscar(consulta), [consulta])
+  const { dados, carregando, erro, recarregar } = useBusca(consulta)
   const resultados = carregando || erro ? [] : (dados ?? [])
   const indice = Math.min(ativo, Math.max(resultados.length - 1, 0))
   useEffect(() => {

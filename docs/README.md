@@ -28,6 +28,7 @@ Mudança comercial deve ser confirmada com a dona e refletida no código e na do
 - [Guia de componentes](../frontend/STYLEGUIDE.md) e [mocks do frontend](../frontend/src/mocks/LEIA-ME.md).
 - [Testes do backend](../backend/testes/README.md) e [instruções locais do projeto](../README.md).
 - [Limpeza confirmada de 16/12/2026](limpeza-confirmada-2026-12-16.md): escopo, arquivos retirados e materiais preservados.
+- [Busca do cabeçalho](otimizacao-busca.md): pausa na digitação, cancelamento e reutilização de categorias.
 
 ## Histórico e material acadêmico
 
