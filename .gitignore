@@ -16,6 +16,8 @@ API_Aquarilandia_Rotas.pdf
 # Relatórios locais de testes do navegador
 frontend/test-results/
 frontend/playwright-report/
+# Cópias compactadas do código do frontend não são fontes da aplicação.
+frontend/*.zip
 
 # Cópias com dados pessoais/credenciais. Migrations SQL continuam versionadas.
 backups/
