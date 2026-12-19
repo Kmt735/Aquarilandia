@@ -65,6 +65,8 @@ export function criarCatalogo(consultar = consultarApi) {
     // Peixes já trazem categoria e ficha no próprio DTO; metadados do menu são independentes.
     const categorias = peixes ? [] : categoriasProntas ?? await listarCategorias({ signal })
     const parametros = { busca: filtros.busca?.trim() || undefined }
+    if (filtros.incluirFicha !== undefined && typeof filtros.incluirFicha !== 'boolean') throw new ErroApi('Opção de ficha inválida.')
+    if (!peixes && filtros.incluirFicha !== undefined) parametros.incluir_ficha = String(filtros.incluirFicha)
     if (filtros.agua) parametros.tipo_agua = AGUA_API[filtros.agua]
     if (peixes) {
       parametros.tipo_agua = AGUA_API[filtros.agua]

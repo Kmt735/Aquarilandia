@@ -548,7 +548,8 @@ com `categorias`; preço é o `INTEGER` do banco, sem conversão de unidade (`89
 `descricao`, `marca` e `imagemUrl` preservam `null`. `emEstoque` deriva de `estoque > 0`; não expõe a quantidade.
 O gerenciamento da imagem é exclusivo das rotas `/produtos/:id/imagem`, documentadas ao final;
 `POST` e `PATCH /produtos` continuam recusando `imagemUrl`.
-Não há `icone`, ficha técnica, `ativo` ou datas neste DTO público.
+Não há `icone`, `ativo` ou datas neste DTO público. A ficha técnica só aparece na
+listagem quando solicitada explicitamente com `incluir_ficha=true`.
 
 | Parâmetro | Regra |
 |---|---|
@@ -558,6 +559,14 @@ Não há `icone`, ficha técnica, `ativo` ou datas neste DTO público.
 | `preco_min`, `preco_max` | Limites inclusivos, em centavos inteiros de 0 a 2147483647 (tipo `INTEGER` do schema). Mínimo não pode superar máximo. |
 | `ordem` | `nome` (padrão), `preco` (crescente) ou `-preco` (decrescente); todas desempatam por `id` crescente. |
 | `incluir_inativos` | Ausente ou `false`: consulta pública de ativos. `true`: sessão válida e papel atual admin (`401`/`403`); inclui ativos e inativos, conforme seção administrativa abaixo. Outros valores são `400`. |
+| `incluir_ficha` | Ausente ou `false`: mantém os campos básicos. `true`: acrescenta `ficha` em cada item, com os mesmos campos públicos/defaults/nulos do detalhe. Aceita apenas um literal `true` ou `false`; outros formatos retornam `400`. |
+
+O montador utiliza `incluir_ficha=true` para evitar uma chamada de detalhe por produto.
+As fichas são lidas apenas para os itens da página, na mesma consulta SQL da listagem
+e contagem. O limite continua sendo 100 produtos por página. Produto sem ficha retorna
+`ficha: null`; a categoria do produto determina a tabela e os campos públicos da ficha.
+Essa opção também pode ser usada na listagem administrativa autenticada; ela não concede
+acesso a produtos inativos nem acrescenta campos administrativos à consulta pública.
 
 - Valores numéricos usam notação decimal sem zeros à esquerda; valores repetidos, vazios, fora dos limites,
   parâmetros desconhecidos ou inválidos retornam `400`, antes de consultar o banco. Os filtros técnicos estão descritos abaixo.

@@ -7,7 +7,7 @@ import type { FiltrosProdutos, OrdemProdutos } from './produto.types.js'
 function lerFiltros(query: Request['query'], administrativo = false): FiltrosProdutos {
   const erros: Record<string, string> = Object.create(null)
   const permitidos = new Set([
-    'pagina', 'limite', 'categoria', 'busca', 'preco_min', 'preco_max', 'ordem', 'incluir_inativos',
+    'incluir_ficha', 'pagina', 'limite', 'categoria', 'busca', 'preco_min', 'preco_max', 'ordem', 'incluir_inativos',
     'tipo_agua', 'volume_min', 'volume_max', 'vazao_min', 'indicado_plantado', 'precisa_co2', 'iluminacao',
   ])
 
@@ -87,13 +87,14 @@ function lerFiltros(query: Request['query'], administrativo = false): FiltrosPro
     erros.ordem = 'Escolha nome, preco ou -preco.'
   }
 
+  const incluirFicha = booleano('incluir_ficha')
   const incluirInativos = booleano('incluir_inativos')
   if (incluirInativos && !administrativo) erros.incluir_inativos = 'A consulta exige autenticação administrativa.'
   const ativo = administrativo ? booleano('ativo') : undefined
 
   if (Object.keys(erros).length) throw new AppError('Parâmetros inválidos', 400, erros)
   return {
-    pagina, limite, ordem, categoria, busca, precoMin, precoMax,
+    pagina, limite, ordem, categoria, busca, precoMin, precoMax, incluirFicha,
     tipoAgua, volumeMin, volumeMax, vazaoMin, indicadoPlantado, precisaCo2, iluminacao,
     ...(administrativo ? { ativo } : {}),
   }

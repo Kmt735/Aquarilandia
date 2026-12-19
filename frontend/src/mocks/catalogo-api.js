@@ -1,6 +1,6 @@
 // DADOS DE DEMONSTRAÇÃO — não são produtos, preços nem estoque reais da loja.
 // Responde no MESMO formato da API (backend/api.md): envelope { itens, total }, preço em centavos,
-// categoria pelo slug, `ficha` só no detalhe de produtos e na lista/detalhe de peixes.
+// categoria pelo slug, `ficha` no detalhe, na lista de peixes e em produtos com incluir_ficha=true.
 // Ligado apenas com VITE_CATALOGO_MOCK=true (src/config/ambiente.js). Quando o banco tiver produtos,
 // basta desligar a chave: nenhum componente muda. Estes dados podem virar um seed do backend.
 //
@@ -87,7 +87,7 @@ const BASE = PRODUTOS.map(([id, slug, nome, preco, estoque, descricao, dados]) =
 // A loja pública só enxerga itens ativos (como a API)
 const publicos = () => BASE.filter((p) => p.ativo)
 
-// a listagem de /produtos não traz ficha (só o detalhe), como a API real
+// A listagem comum de /produtos não traz ficha, como a API real.
 const semFicha = (p) => Object.fromEntries(Object.entries(p).filter(([campo]) => campo !== 'ficha'))
 const naoEncontrado = () => { throw new ErroApi('Item não encontrado.', {}, 404) }
 const normalizar = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -137,7 +137,7 @@ export async function consultarMock(caminho, parametros = {}) {
   if (recurso === 'categorias') return paginar(CATEGORIAS, parametros)
   if (recurso === 'produtos') {
     if (id) return structuredClone(publicos().find((p) => p.id === Number(id)) ?? naoEncontrado())
-    return paginar(filtrar(publicos(), parametros).map(semFicha), parametros)
+    return structuredClone(paginar(filtrar(publicos(), parametros).map((p) => parametros.incluir_ficha === 'true' ? p : semFicha(p)), parametros))
   }
   if (recurso === 'peixes') {
     const peixes = publicos().filter((p) => p.categoria === 'peixes')

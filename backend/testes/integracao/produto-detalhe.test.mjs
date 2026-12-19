@@ -197,6 +197,56 @@ describe('GET /api/produtos/:id — PostgreSQL real', {
     assert.deepEqual(await resposta.json(), { ...produto, ficha: null })
   })
 
+  it('lista fichas em lote iguais ao detalhe, sem campos internos nem produtos inativos', async () => {
+    const resposta = await fetch(`${origem}/api/produtos?incluir_ficha=true&limite=100`)
+    assert.equal(resposta.status, 200)
+    const lista = await resposta.json()
+    assert.equal(lista.total, produtos.size - 1)
+    assert.equal(lista.itens.some((p) => p.id === produtos.get('inativo').id), false)
+    for (const item of lista.itens) {
+      assert.deepEqual(item, await (await fetch(`${origem}/api/produtos/${item.id}`)).json())
+      assert.equal('ativo' in item, false)
+      assert.equal('estoque' in item, false)
+      if (item.ficha) {
+        assert.equal('anotacao_interna' in item.ficha.dados, false)
+        assert.equal('produtoId' in item.ficha.dados, false)
+      }
+    }
+    assert.equal(lista.itens.find((p) => p.id === produtos.get('semFicha').id).ficha, null)
+    assert.equal(lista.itens.find((p) => p.id === produtos.get('comum').id).ficha, null)
+  })
+
+  it('preserva filtros, ordem, paginação e total com uma única consulta SQL por página', async () => {
+    const parametros = 'ordem=-preco&limite=3&pagina=2&preco_min=100&busca=Produto'
+    const normal = await (await fetch(`${origem}/api/produtos?${parametros}`)).json()
+    const consultar = pool.query.bind(pool)
+    let consultas = 0
+    const espiao = mock.method(pool, 'query', (...args) => { consultas++; return consultar(...args) })
+    let resposta
+    try {
+      resposta = await fetch(`${origem}/api/produtos?${parametros}&incluir_ficha=true`)
+      assert.equal(resposta.status, 200)
+      assert.equal(consultas, 1)
+    } finally { espiao.mock.restore() }
+    const lote = await resposta.json()
+    assert.equal(lote.total, normal.total)
+    assert.deepEqual(lote.itens.map(({ ficha, ...basicos }) => { assert.ok('tipo' in ficha); return basicos }), normal.itens)
+    const filtrado = await (await fetch(`${origem}/api/produtos?categoria=aquarios&incluir_ficha=true`)).json()
+    assert.deepEqual(filtrado.itens.map((p) => p.id), [produtos.get('aquarios').id])
+    const vazia = await (await fetch(`${origem}/api/produtos?pagina=100&incluir_ficha=true`)).json()
+    assert.deepEqual(vazia.itens, [])
+    assert.equal(vazia.total, produtos.size - 1)
+  })
+
+  it('mantém a listagem simples com false e rejeita valores inválidos de incluir_ficha', async () => {
+    const normal = await (await fetch(`${origem}/api/produtos`)).json()
+    assert.deepEqual(await (await fetch(`${origem}/api/produtos?incluir_ficha=false`)).json(), normal)
+    for (const query of ['incluir_ficha=1', 'incluir_ficha=', 'incluir_ficha=TRUE', 'incluir_ficha=true&incluir_ficha=false', 'incluir_ficha[x]=true']) {
+      const resposta = await fetch(`${origem}/api/produtos?${query}`)
+      assert.equal(resposta.status, 400)
+    }
+  })
+
   it('retorna ficha null para categoria sem tabela de detalhe', async () => {
     const produto = produtos.get('especial')
     const resposta = await fetch(`${origem}/api/produtos/${produto.id}`)

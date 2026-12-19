@@ -12,9 +12,11 @@ export interface ProdutoPublico {
   preco: number
   imagemUrl: string | null
   emEstoque: boolean
+  ficha?: FichaTecnica | null
 }
 
 export interface FiltrosProdutos {
+  incluirFicha?: boolean
   pagina: number
   limite: number
   ordem: OrdemProdutos
