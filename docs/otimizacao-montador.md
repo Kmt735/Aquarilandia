@@ -42,3 +42,16 @@ de uma execução do carregador; no Vite, o StrictMode pode executar o efeito du
 Publicar frontend e backend juntos pelo build normal do Compose. Não exige
 migração nem alteração de `.env.producao`. Faça a publicação apenas depois de
 concluir as verificações; este documento não comprova que houve deploy na VPS.
+
+## Botão de Libras e janelas do site
+
+O lançador do VLibras usa um z-index muito alto dentro de Shadow DOM. Seu elemento
+externo `#vlibras-access-wrapper` fica agora na camada flutuante do site, abaixo
+dos modais e gavetas. Isso impede que seja desenhado sobre valores e controles
+da lista. Ao fechar as janelas, o botão continua disponível na lateral.
+
+O teste de navegador reproduz a estrutura do lançador 7.12.2 sem carregar o avatar
+ou acessar o provedor. Verifica a sobreposição por captura de pixels, a remoção de
+itens por toque, a confirmação de recomeço e o retorno do botão após fechar, em
+320, 390 e 1440 px, incluindo tema escuro. Um controle positivo desativa a regra
+temporariamente no navegador de teste e confirma a reprodução da sobreposição.
