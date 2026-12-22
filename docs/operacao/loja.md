@@ -50,15 +50,16 @@ lista de espera ou disparo automático de reposição nesse fluxo. A loja respon
   entregas de segunda a sexta. Preços estão em `backend/src/modulos/vendas/frete.local.ts`.
 - **Água Limpa e São Pedro:** sem preço aprovado. O site orienta consultar a loja ou retirar;
   isso não significa frete gratuito. Distritos e localidades sem tarifa também precisam de atendimento.
-- **Retirada:** gratuita, exclusivamente em Matosinhos, Av. Josué de Queiroz, 518,
+- **Retirada:** gratuita, exclusivamente no Centro, Rua Antônio Rocha, 27,
   de segunda a sexta, das 9h às 18h. Preparação estimada em cerca de 40 minutos após
   pagamento, durante o atendimento. O cliente deve aguardar o aviso de pedido pronto.
 - **Envio nacional:** cotação pelo Melhor Envio quando produto, embalagem e destino forem
   elegíveis; somente opções de Correios e Jadlog. A modalidade disponível pode variar por CEP.
   Peixes vivos não são enviados a outras cidades; retirada pode ser escolhida por clientes de fora.
 
-O título da tabela local não muda a unidade de retirada nem a origem da postagem nacional,
-que continuam em Matosinhos. Uma mudança nesses dados precisa de configuração específica.
+A origem da postagem nacional também é o Centro, CEP 36307-304. Na VPS, mantenha
+`MELHOR_ENVIO_CEP_ORIGEM=36307304` em `.env.producao` antes de recriar a aplicação.
+O atendimento por WhatsApp é **(32) 99956-2359**. Pedidos antigos preservam a unidade registrada.
 
 ## Pedidos e pagamentos
 

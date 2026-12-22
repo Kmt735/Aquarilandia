@@ -75,7 +75,7 @@ export default function EtapaEntregaPage() {
   const continuar = () => {
     if (!escolha || escolha === 'novo') return setErroEscolha('Escolha um endereço ou a retirada na loja.')
     if (escolha !== 'retirada' && (frete.carregando || !opcaoEntrega)) return setErroEscolha('Aguarde a cotação de entrega.')
-    if (escolha === 'retirada' && !unidadesParaRetirada.some((u) => u.id === unidadeRetirada)) return setErroEscolha('Selecione a unidade Matosinhos para retirar.')
+    if (escolha === 'retirada' && !unidadesParaRetirada.some((u) => u.id === unidadeRetirada)) return setErroEscolha('Selecione a unidade Centro para retirar.')
     if (entregaBloqueada) return setErroEscolha(opcaoEntrega.motivo)
     const entrega =
       escolha === 'retirada'
@@ -142,7 +142,7 @@ export default function EtapaEntregaPage() {
                     <Store aria-hidden="true" className="size-4 text-primary-text" />
                     Retirar na loja · grátis
                   </span>
-                  <span className="block text-pequeno text-text-muted">Exclusivamente na unidade Matosinhos. {horarioRetirada}. Aguarde o aviso de pedido pronto antes de retirar.</span>
+                  <span className="block text-pequeno text-text-muted">Exclusivamente na unidade Centro. {horarioRetirada}. Aguarde o aviso de pedido pronto antes de retirar.</span>
                 </>,
               )}
               {opcao('novo', <span className="font-bold">Entregar em um endereço novo</span>)}

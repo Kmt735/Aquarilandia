@@ -147,7 +147,7 @@ ausente da app e health `ok`. Cobranças sem vínculo podem representar tentativ
 nunca criaram cobrança; a contagem isolada não comprova dinheiro recebido.
 
 Confira também login da dona, criação/edição de produto e estoque, cotação local e
-nacional, retirada em Matosinhos e avisos de status. Testes com pagamento real ou
+nacional, retirada no Centro e avisos de status. Testes com pagamento real ou
 estorno continuam exigindo combinação com a dona da conta.
 
 ## Falhas e reversão

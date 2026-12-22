@@ -39,7 +39,7 @@ test('avaliação exige compra entregue, moderação controla publicação e ano
   const caminho=`/api/avaliacoes/produtos/${produtoId}`
   expect((await page.request.post(caminho,{headers,data:{nota:5,nome:'Cliente',comentario:'Comentário aprovado de teste'}})).status()).toBe(403)
   expect((await page.request.get('/api/avaliacoes/site')).status()).toBe(403)
-  const compra=await page.request.post('/api/vendas',{headers:{...headers,'Idempotency-Key':randomUUID()},data:{itens:[{produtoId,quantidade:1}],retirada:true,unidadeRetirada:'matosinhos',totalEsperado:12345}})
+  const compra=await page.request.post('/api/vendas',{headers:{...headers,'Idempotency-Key':randomUUID()},data:{itens:[{produtoId,quantidade:1}],retirada:true,unidadeRetirada:'centro',totalEsperado:12345}})
   expect(compra.status()).toBe(201)
   const venda=await compra.json()
   expect((await page.request.post(`/api/vendas/${venda.id}/pagamentos`,{headers})).status()).toBe(201)

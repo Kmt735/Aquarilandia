@@ -18,15 +18,15 @@ test('cadastro, login, Pix, confirmação e estorno usam API, sessão e estoque 
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
   await expect(page).toHaveURL(/\/checkout\/entrega/)
   await page.getByRole('radio', { name: /Retirar na loja/ }).check()
-  await page.getByRole('radio', { name: /Aquarilândia Matosinhos/ }).check()
-  await expect(page.getByRole('radio', { name: /Aquarilândia Centro/ })).toHaveCount(0)
+  await page.getByRole('radio', { name: /Aquarilândia Centro/ }).check()
+  await expect(page.getByRole('radio', { name: /Aquarilândia Matosinhos/ })).toHaveCount(0)
   await expect(page.getByText(/Segunda a sexta, das 9h às 18h/)).toBeVisible()
   await expect(page.getByText(/Preparação estimada em cerca de 40 minutos/)).toBeVisible()
   await page.getByRole('button', { name: /Continuar para o pagamento/ }).click()
   const criada = page.waitForResponse((r) => /\/api\/vendas$/.test(r.url()) && r.request().method() === 'POST')
   await page.getByRole('button', { name: /Gerar Pix de/ }).click()
   const venda = await (await criada).json()
-  expect(venda.unidadeRetirada.id).toBe('matosinhos')
+  expect(venda.unidadeRetirada.id).toBe('centro')
   await expect(page.getByLabel('Pix copia e cola')).toHaveValue(/PIX-FICTICIO/)
   expect((await sistema.cliente.query('SELECT status FROM vendas WHERE id=$1', [venda.id])).rows[0].status).toBe('aguardando_pagamento')
   const saldo = (await sistema.cliente.query('SELECT estoque FROM produtos WHERE id=$1', [sistema.ids.aquario])).rows[0].estoque
@@ -89,7 +89,7 @@ test('admin com sessão real lista a compra e avança retirada somente após pag
   expect((await page.request.post('/api/auth/login', { headers, data: { email, senha } })).status()).toBe(200)
   const preco = (await sistema.cliente.query('SELECT preco FROM produtos WHERE id=$1', [sistema.ids.aquario])).rows[0].preco
   const resposta = await page.request.post('/api/vendas', { headers: { ...headers, 'Idempotency-Key': randomUUID() },
-    data: { itens: [{ produtoId: sistema.ids.aquario, quantidade: 1 }], retirada: true, unidadeRetirada: 'matosinhos', totalEsperado: preco } })
+    data: { itens: [{ produtoId: sistema.ids.aquario, quantidade: 1 }], retirada: true, unidadeRetirada: 'centro', totalEsperado: preco } })
   expect(resposta.status()).toBe(201)
   const venda = await resposta.json()
   const estoqueAposCompra = (await sistema.cliente.query('SELECT estoque FROM produtos WHERE id=$1', [sistema.ids.aquario])).rows[0].estoque
@@ -112,7 +112,7 @@ test('admin com sessão real lista a compra e avança retirada somente após pag
     await page.getByRole('button', { name: `Avançar para: ${nome}`, exact: true }).click()
     expect((await atualizacao).status()).toBe(200)
     if (nome === 'Pronta para retirada na loja') {
-      await expect.poll(() => sistema.emails.find((m) => m.to.includes(email) && m.subject === `Seu pedido está pronto para retirada — pedido #${venda.id}`)?.text ?? '').toContain('Aquarilândia Matosinhos (Avenida Josué de Queiroz, 518')
+      await expect.poll(() => sistema.emails.find((m) => m.to.includes(email) && m.subject === `Seu pedido está pronto para retirada — pedido #${venda.id}`)?.text ?? '').toContain('Aquarilândia Centro (Rua Antônio Rocha, 27 – Centro')
     }
   }
   await expect(page.getByText('Chegou', { exact: true }).first()).toBeVisible()
@@ -162,7 +162,7 @@ test('cartão reutiliza o checkout e confirma o pagamento pelo servidor', async 
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
   await expect(page).toHaveURL(/\/checkout\/entrega/)
   await page.getByRole('radio', { name: /Retirar na loja/ }).check()
-  await page.getByRole('radio', { name: /Aquarilândia Matosinhos/ }).check()
+  await page.getByRole('radio', { name: /Aquarilândia Centro/ }).check()
   await page.getByRole('button', { name: /Continuar para o pagamento/ }).click()
   await page.getByRole('radio', { name: /^Cartão/ }).check()
   const criada = page.waitForResponse(r => /\/api\/vendas$/.test(r.url()) && r.request().method() === 'POST')

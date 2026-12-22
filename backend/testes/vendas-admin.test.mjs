@@ -21,8 +21,8 @@ describe('montarAviso (e-mail de mudança de status)', () => {
     assert.equal(montarAviso('pronta_retirada', dados).assunto, 'Seu pedido está pronto para retirada — pedido #42')
   })
   it('pronta_retirada: o texto traz a unidade escolhida e o endereço correspondente', () => {
-    assert.equal(montarAviso('pronta_retirada', {...dados,unidadeRetirada:unidadesRetirada.matosinhos}).texto,
-      'Olá, Maria. Seu pedido #42 está pronto para retirada. Retire na Aquarilândia Matosinhos (Avenida Josué de Queiroz, 518 – ' +
+    assert.equal(montarAviso('pronta_retirada', {...dados,unidadeRetirada:unidadesRetirada.centro}).texto,
+      'Olá, Maria. Seu pedido #42 está pronto para retirada. Retire na Aquarilândia Centro (Rua Antônio Rocha, 27 – Centro – ' +
       'São João del-Rei/MG), no horário de funcionamento. Leve um documento com foto.')
   })
   it('enviada: com o rastreio quando há; cancelada: "O valor foi devolvido." só se houve devolução', () => {

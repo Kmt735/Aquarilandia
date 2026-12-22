@@ -28,7 +28,7 @@ export const categoriaPeixe = 'peixes'
 export const prazoRetiradaDias = 1
 
 // Endereço da loja para a retirada (confirmado pela loja): usado no e-mail de "pronto para retirada"
-export const enderecoLoja = 'Av. Josué de Queiroz, 518 – São João del Rei'
+export const enderecoLoja = 'Rua Antônio Rocha, 27 – Centro – São João del-Rei/MG'
 
 // Faixa a confirmar nos Correios
 export const saoJoaoDelRei: Readonly<FaixaCep> = {

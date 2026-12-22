@@ -64,13 +64,13 @@ describe('POST /api/frete/calcular (#28) — PostgreSQL real', { skip: !url && '
     const sp = config.faixasBrasil.find((f) => '01001000' >= f.cepInicio && '01001000' <= f.cepFim)
     assert.deepEqual(longe.corpo, { frete: sp.valor, prazoDias: sp.prazoDias, tipoEntrega: 'correios', subtotal, total: subtotal + sp.valor })
 
-    const retirada = await cotar({ itens: pedido, retirada: true, unidadeRetirada: 'matosinhos' })
+    const retirada = await cotar({ itens: pedido, retirada: true, unidadeRetirada: 'centro' })
     assert.deepEqual(retirada.corpo, { frete: 0, prazoDias: config.prazoRetiradaDias, tipoEntrega: 'retirada', subtotal, total: subtotal })
   })
 
   it('preço do body é ignorado: o subtotal vem só do catálogo', async () => {
     const p = await produto({ preco: 2500 })
-    const r = await cotar({ itens: [{ produtoId: p, quantidade: 2, precoUnitario: 1 }], retirada: true, unidadeRetirada: 'matosinhos', subtotal: 1, total: 1 })
+    const r = await cotar({ itens: [{ produtoId: p, quantidade: 2, precoUnitario: 1 }], retirada: true, unidadeRetirada: 'centro', subtotal: 1, total: 1 })
     assert.equal(r.corpo.subtotal, 5000); assert.equal(r.corpo.total, 5000)
   })
 
@@ -81,7 +81,7 @@ describe('POST /api/frete/calcular (#28) — PostgreSQL real', { skip: !url && '
     assert.deepEqual(r.corpo.detalhes, { 'itens.3.produtoId': 'Este peixe só pode ser entregue em São João del Rei.' })
     // O mesmo carrinho em São João del Rei ou na retirada passa
     assert.equal((await cotar({ itens: itens([a, 1], [a, 2], [b, 1], [peixe, 1]), cep: '36300000' })).status, 200)
-    assert.equal((await cotar({ itens: itens([a, 1], [peixe, 1]), retirada: true, unidadeRetirada: 'matosinhos' })).status, 200)
+    assert.equal((await cotar({ itens: itens([a, 1], [peixe, 1]), retirada: true, unidadeRetirada: 'centro' })).status, 200)
   })
 
   it('3. inexistente e inativo → 422 no índice; body inválido → 422', async () => {
@@ -100,15 +100,15 @@ describe('POST /api/frete/calcular (#28) — PostgreSQL real', { skip: !url && '
 
   it('4. 30 cotações passam; a 31ª no mesmo minuto → 429', async () => {
     const p = await produto()
-    for (let i = 0; i < 30; i++) assert.equal((await cotar({ itens: itens([p, 1]), retirada: true, unidadeRetirada: 'matosinhos' })).status, 200, `cotação ${i + 1}`)
-    const bloqueada = await cotar({ itens: itens([p, 1]), retirada: true, unidadeRetirada: 'matosinhos' })
+    for (let i = 0; i < 30; i++) assert.equal((await cotar({ itens: itens([p, 1]), retirada: true, unidadeRetirada: 'centro' })).status, 200, `cotação ${i + 1}`)
+    const bloqueada = await cotar({ itens: itens([p, 1]), retirada: true, unidadeRetirada: 'centro' })
     assert.equal(bloqueada.status, 429)
   })
 
   it('5. sem login → 200; sem Origin → 403 (e não gasta o limite)', async () => {
     const p = await produto()
-    assert.equal((await cotar({ itens: itens([p, 1]), retirada: true, unidadeRetirada: 'matosinhos' })).status, 200)
-    const semOrigem = await cotar({ itens: itens([p, 1]), retirada: true, unidadeRetirada: 'matosinhos' }, { comOrigem: false })
+    assert.equal((await cotar({ itens: itens([p, 1]), retirada: true, unidadeRetirada: 'centro' })).status, 200)
+    const semOrigem = await cotar({ itens: itens([p, 1]), retirada: true, unidadeRetirada: 'centro' }, { comOrigem: false })
     assert.equal(semOrigem.status, 403)
   })
 })

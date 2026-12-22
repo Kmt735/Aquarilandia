@@ -15,7 +15,7 @@ operação de documentos que registram decisões e entregas anteriores.
 | [Google Search Console](../backend/docs/busca-google.md) | DNS, sitemap, indexação e favicon |
 
 Informações comerciais vigentes no código: entrega local por bairro em São João del-Rei;
-retirada em Matosinhos; envio nacional elegível pelo Melhor Envio, limitado a Correios e
+retirada no Centro; envio nacional elegível pelo Melhor Envio, limitado a Correios e
 Jadlog; consulta de reposição pelo WhatsApp. Detalhes e limites no [guia da loja](operacao/loja.md).
 Mudança comercial deve ser confirmada com a dona e refletida no código e na documentação.
 

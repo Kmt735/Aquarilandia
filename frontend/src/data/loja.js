@@ -14,17 +14,9 @@ export const unidades = [
     mapaUrl:
       'https://www.google.com/maps/place/Aquaril%C3%A2ndia/@-21.1324225,-44.2587924,17z/data=!3m1!4b1!4m6!3m5!1s0xa1c88596df8fb1:0xe9529c471598d2b3!8m2!3d-21.1324225!4d-44.2562175!16s%2Fg%2F1th600p_?entry=ttu&g_ep=EgoyMDI2MTAxMy4wIKXMDSoASAFQAw%3D%3D',
   },
-  {
-    id: 'matosinhos',
-    unidade: 'Matosinhos',
-    linhas: ['Avenida Josué de Queiroz, 518', 'São João del Rei/MG'],
-    horario: '9h às 18h',
-    mapaUrl:
-      'https://www.google.com/maps/search/?api=1&query=Aquaril%C3%A2ndia%20Matosinhos%20Avenida%20Josu%C3%A9%20de%20Queiroz%20518%20S%C3%A3o%20Jo%C3%A3o%20del-Rei%20MG',
-  },
 ]
 
-export const unidadesParaRetirada = unidades.filter((u) => u.id === 'matosinhos')
+export const unidadesParaRetirada = unidades
 export const horarioRetirada = 'Segunda a sexta, das 9h às 18h'
 export const orientacaoRetirada = 'Preparação estimada em cerca de 40 minutos após a confirmação do pagamento, durante o horário de atendimento. Aguarde o aviso de pedido pronto antes de retirar.'
 
@@ -74,14 +66,14 @@ export const perguntasLoja = [
   {
     grupo: 'Entrega',
     pergunta: 'Vocês entregam em todo o Brasil?',
-    resposta: 'As modalidades disponíveis dependem do produto e do endereço informado na compra. O envio para outras cidades depende dos produtos habilitados, dos dados de embalagem e da cobertura das modalidades apresentadas na compra. Peixes vivos são entregues somente em São João del-Rei ou retirados na unidade Matosinhos.',
+    resposta: 'As modalidades disponíveis dependem do produto e do endereço informado na compra. O envio para outras cidades depende dos produtos habilitados, dos dados de embalagem e da cobertura das modalidades apresentadas na compra. Peixes vivos são entregues somente em São João del-Rei ou retirados na unidade Centro.',
   },
   {
     grupo: 'Entrega',
     pergunta: 'Posso retirar na loja?',
-    resposta: `A retirada de compras online é gratuita e exclusiva na unidade Matosinhos. ${horarioRetirada}. ${orientacaoRetirada} Clientes de qualquer cidade podem retirar, inclusive pedidos com peixes.`,
+    resposta: `A retirada de compras online é gratuita e exclusiva na unidade Centro. ${horarioRetirada}. ${orientacaoRetirada} Clientes de qualquer cidade podem retirar, inclusive pedidos com peixes.`,
   },
-  { grupo: 'Entrega', pergunta: 'Qual o prazo e o valor do frete?', resposta: 'A entrega própria em São João del-Rei é calculada por bairro, conforme a tabela da loja, com prazo de até 2 dias úteis e entregas de segunda a sexta. Informe o CEP e o bairro no endereço. Localidades sem tarifa cadastrada dependem de confirmação pelo atendimento. A retirada em Matosinhos é gratuita.' },
+  { grupo: 'Entrega', pergunta: 'Qual o prazo e o valor do frete?', resposta: 'A entrega própria em São João del-Rei é calculada por bairro, conforme a tabela da loja, com prazo de até 2 dias úteis e entregas de segunda a sexta. Informe o CEP e o bairro no endereço. Localidades sem tarifa cadastrada dependem de confirmação pelo atendimento. A retirada em Centro é gratuita.' },
   { grupo: 'Pagamento', pergunta: 'Quais as formas de pagamento?', resposta: 'Pix, com QR code e copia e cola no site, ou cartão na página de pagamento da AbacatePay.' },
   {
     grupo: 'Pagamento',

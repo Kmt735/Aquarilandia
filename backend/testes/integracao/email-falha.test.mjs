@@ -106,7 +106,7 @@ describe('Falha do provedor de e-mail (Lote 14a) — PostgreSQL real e Resend fa
     const venda = await fetch(`${api}/vendas`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: origem, Cookie: `sid=${dono.token}`, 'Idempotency-Key': randomUUID() },
-      body: JSON.stringify({ itens: [{ produtoId: p, quantidade: 1 }], retirada: true, unidadeRetirada: 'matosinhos', totalEsperado: 1000 }),
+      body: JSON.stringify({ itens: [{ produtoId: p, quantidade: 1 }], retirada: true, unidadeRetirada: 'centro', totalEsperado: 1000 }),
     }).then((r) => r.json())
     await tx((client) => repoVenda.mudarStatus(venda.id, 'aguardando_pagamento', 'paga', { ator: 'gateway', clienteId: null }, client))
     await c.query("INSERT INTO pagamentos (venda_id, gateway, metodo, status, valor) VALUES ($1, 'abacatepay', 'pix', 'aprovado', 1000)", [venda.id])

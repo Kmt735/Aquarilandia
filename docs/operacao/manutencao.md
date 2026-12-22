@@ -37,6 +37,13 @@ Confirme que o commit é o esperado. Se o pull não puder avançar diretamente o
 pare e investigue. O `config --quiet` valida a composição sem imprimir o ambiente completo.
 Nunca envie conteúdo de `.env.producao`, tokens ou logs com dados de clientes ao chat.
 
+Na mudança para atendimento e retirada somente no Centro, atualize na VPS o campo
+`MELHOR_ENVIO_CEP_ORIGEM=36307304` de `.env.producao` antes de recriar a aplicação.
+Atualizar apenas o código/modelo de ambiente não muda a origem configurada na VPS.
+No Melhor Envio, confira também o remetente das etiquetas: Rua Antônio Rocha, 27,
+Centro, São João del-Rei/MG, CEP 36307-304, telefone (32) 99956-2359.
+Essa mudança não requer migração SQL: snapshots de pedidos antigos permanecem preservados.
+
 ## Migrações, quando o lote incluir mudanças no banco
 
 A separação em Testes e Tratamento inclui a migração `39_categorias_testes_tratamento.sql`.

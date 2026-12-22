@@ -78,7 +78,7 @@ export default function Footer() {
             </div>
           </div>
 
-          <Grupo titulo="Lojas físicas">
+          <Grupo titulo="Loja física">
             <ul className="flex flex-col gap-4">
               {unidades.map((u) => (
                 <li key={u.unidade}>

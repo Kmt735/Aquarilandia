@@ -11,6 +11,6 @@ export const perguntasFrequentes = [
   },
   {
     pergunta: 'Os peixes têm garantia? Vocês entregam?',
-    resposta: 'Peixes são entregues somente em São João del-Rei ou retirados na unidade Matosinhos. Se houver problema nas condições do animal no recebimento, entre em contato com a loja com o número do pedido e, quando possível, fotos ou vídeos. A equipe orientará o atendimento conforme a política de trocas e devoluções, preservando os direitos do consumidor.',
+    resposta: 'Peixes são entregues somente em São João del-Rei ou retirados na unidade Centro. Se houver problema nas condições do animal no recebimento, entre em contato com a loja com o número do pedido e, quando possível, fotos ou vídeos. A equipe orientará o atendimento conforme a política de trocas e devoluções, preservando os direitos do consumidor.',
   },
 ]

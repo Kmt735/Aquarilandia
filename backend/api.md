@@ -1415,7 +1415,7 @@ inclusive se estiver desativado. Exige `Origin`.
 
 **Atualização de 17/11:** [unidade obrigatória na retirada e serviços por embalagem](docs/entrega-logistica-2026-11-17.md).
 O cálculo por faixas de CEP abaixo descreve o legado de development/test; produção usa `FRETE_TRANSPORTE_JSON`.
-`servicoFreteId` seleciona uma modalidade cotada pelo backend, e `unidadeRetirada` seleciona Centro/Matosinhos na venda.
+`servicoFreteId` seleciona uma modalidade cotada pelo backend, e `unidadeRetirada` seleciona Centro nas novas vendas (snapshots antigos são preservados).
 
 As duas rotas validam o body com as mesmas funções (`modulos/vendas/venda.validacao.ts`) e calculam o frete com a
 mesma `calcularFrete` (D-29). Só as chaves abaixo são lidas: `precoUnitario`, `subtotal`, `frete`, `total`,
@@ -1452,7 +1452,7 @@ na loja.' }`. Lê o catálogo sem trava (`buscarParaVenda` sem executor). `200`:
 do momento da compra.
 
 **`POST /api/vendas`** — cliente logado (`autenticar`), exige `Origin` e o header **`Idempotency-Key`** (desde o Lote 9b).
-Body: `itens`, **`enderecoId`** (um endereço salvo do próprio cliente, com `servicoFreteId` para o serviço escolhido) **ou** `retirada: true` com **`unidadeRetirada: "centro" | "matosinhos"`**, e **`totalEsperado`**
+Body: `itens`, **`enderecoId`** (um endereço salvo do próprio cliente, com `servicoFreteId` para o serviço escolhido) **ou** `retirada: true` com **`unidadeRetirada: "centro"`**, e **`totalEsperado`**
 (centavos). Cria a venda em `aguardando_pagamento`, com `expira_em` = criação + 30 minutos, e baixa o estoque na mesma
 transação (fluxo na seção 8). `201`:
 

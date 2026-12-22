@@ -72,10 +72,10 @@ describe('Compras do cliente (#33, #34, #37) — PostgreSQL real', { skip: !url 
   // Compra pelo POST /api/vendas, com o totalEsperado da cotação do mesmo carrinho e da mesma entrega
   async function comprar(quem, pares, enderecoId) {
     const itens = pares.map(([produtoId, quantidade]) => ({ produtoId, quantidade }))
-    const destino = enderecoId ? { enderecoId } : { retirada: true, unidadeRetirada: 'matosinhos' }
+    const destino = enderecoId ? { enderecoId } : { retirada: true, unidadeRetirada: 'centro' }
     const cep = enderecoId && (await c.query('SELECT cep FROM enderecos_cliente WHERE id = $1', [enderecoId])).rows[0].cep
     limites.limiteFrete.resetKey('127.0.0.1')
-    const cotacao = await pedir('/frete/calcular', null, { metodo: 'POST', body: { itens, ...(cep ? { cep } : { retirada: true, unidadeRetirada: 'matosinhos' }) } })
+    const cotacao = await pedir('/frete/calcular', null, { metodo: 'POST', body: { itens, ...(cep ? { cep } : { retirada: true, unidadeRetirada: 'centro' }) } })
     assert.equal(cotacao.status, 200, cotacao.texto)
     const r = await fetch(`${api}/vendas`, {
       method: 'POST',

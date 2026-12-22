@@ -118,7 +118,7 @@ export const politicasInstitucionais = {
         titulo: '5. Entrega, frete e retirada',
         blocos: [
           'As modalidades disponíveis, seus valores e prazos são apresentados conforme o endereço e os produtos do pedido. Quando não houver modalidade de entrega disponível, é possível verificar a retirada na loja ou consultar o atendimento antes de comprar.',
-          'A retirada de compras online é gratuita e exclusiva na unidade Matosinhos, de segunda a sexta, das 9h às 18h. A preparação é estimada em cerca de 40 minutos após a confirmação do pagamento, durante o horário de atendimento. Aguarde o aviso de pedido pronto antes de se deslocar.',
+          'A retirada de compras online é gratuita e exclusiva na unidade Centro, de segunda a sexta, das 9h às 18h. A preparação é estimada em cerca de 40 minutos após a confirmação do pagamento, durante o horário de atendimento. Aguarde o aviso de pedido pronto antes de se deslocar.',
           'Peixes vivos são entregues apenas em São João del-Rei/MG ou retirados na loja. Não são enviados pelos Correios ou por transportadoras convencionais. Pedidos mistos com peixes seguem a mesma restrição.',
           'Consulte as políticas de entrega e de frete para as demais condições.',
         ],

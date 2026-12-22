@@ -63,16 +63,16 @@ describe('Unidade de retirada e transporte por embalagem — PostgreSQL real e t
     assert.deepEqual((await c.query('SELECT preco,estoque FROM produtos WHERE id=$1',[produto])).rows[0],antes)
     assert.equal((await pedir('GET',`/produtos/${produto}`,undefined,null)).status,200)
   })
-  it('somente Matosinhos em novos pedidos; snapshot e replay preservam saldo',async()=>{
+  it('somente Centro em novos pedidos; snapshot e replay preservam saldo',async()=>{
     const body={itens:itens(),retirada:true,totalEsperado:1000},chave=randomUUID()
     assert.equal((await criar(body)).status,422)
-    assert.equal((await criar({...body,unidadeRetirada:'centro'})).status,422)
-    const r=await criar({...body,unidadeRetirada:'matosinhos'},chave);assert.equal(r.status,201)
-    assert.equal(r.corpo.unidadeRetirada.id,'matosinhos');assert.match(r.corpo.unidadeRetirada.endereco,/Josué de Queiroz/)
+    assert.equal((await criar({...body,unidadeRetirada:'matosinhos'})).status,422)
+    const r=await criar({...body,unidadeRetirada:'centro'},chave);assert.equal(r.status,201)
+    assert.equal(r.corpo.unidadeRetirada.id,'centro');assert.match(r.corpo.unidadeRetirada.endereco,/Antônio Rocha, 27/)
     const saldo=(await c.query('SELECT estoque FROM produtos WHERE id=$1',[produto])).rows[0].estoque
-    const repetida=await criar({...body,unidadeRetirada:'matosinhos'},chave);assert.equal(repetida.replay,'true')
+    const repetida=await criar({...body,unidadeRetirada:'centro'},chave);assert.equal(repetida.replay,'true')
     assert.equal((await c.query('SELECT estoque FROM produtos WHERE id=$1',[produto])).rows[0].estoque,saldo)
-    assert.equal((await criar({...body,itens:itens(produto,2),totalEsperado:2000,unidadeRetirada:'matosinhos'},chave)).status,409)
+    assert.equal((await criar({...body,itens:itens(produto,2),totalEsperado:2000,unidadeRetirada:'centro'},chave)).status,409)
     const detalhe=await pedir('GET',`/clientes/me/vendas/${r.corpo.id}`,undefined,cliente)
     assert.deepEqual(detalhe.corpo.unidadeRetirada,r.corpo.unidadeRetirada)
     await assert.rejects(c.query("UPDATE vendas SET unidade_retirada=$2 WHERE id=$1",[r.corpo.id,JSON.stringify({nome:'Fixture',endereco:'Fixture'})]),e=>e.code==='23514')
@@ -101,8 +101,8 @@ describe('Unidade de retirada e transporte por embalagem — PostgreSQL real e t
       await pedir('PUT',`/produtos/${produto}/logistica`,e)
       assert.equal((await pedir('POST','/frete/calcular',{itens:itens(),cep:'01001000'},null)).status,422)
     }
-    const r=await criar({itens:itens(peixe),retirada:true,unidadeRetirada:'matosinhos',totalEsperado:1000})
-    assert.equal(r.status,201);assert.equal(r.corpo.frete,0);assert.equal(r.corpo.unidadeRetirada.id,'matosinhos')
+    const r=await criar({itens:itens(peixe),retirada:true,unidadeRetirada:'centro',totalEsperado:1000})
+    assert.equal(r.status,201);assert.equal(r.corpo.frete,0);assert.equal(r.corpo.unidadeRetirada.id,'centro')
   })
   it('tabela local aprovada cota sem embalagem e recalcula pela tarifa do endereço salvo',async()=>{
     const {env}=await import('../../src/config/env.ts')
@@ -131,7 +131,7 @@ describe('Unidade de retirada e transporte por embalagem — PostgreSQL real e t
     const {melhorEnvio}=await import('../../src/modulos/vendas/melhor-envio.ts')
     const anterior={...env}
     try {
-      Object.assign(env,{melhorEnvioAtivo:true,melhorEnvioCepOrigem:'36305146'})
+      Object.assign(env,{melhorEnvioAtivo:true,melhorEnvioCepOrigem:'36307304'})
       const id=await criarProduto('acessorios')
       await pedir('PUT',`/produtos/${id}/logistica`,embalagem)
       const pacotes=[{pesoKg:.5,comprimentoCm:20,larguraCm:20,alturaCm:20}]
@@ -157,7 +157,7 @@ describe('Unidade de retirada e transporte por embalagem — PostgreSQL real e t
     const {melhorEnvio}=await import('../../src/modulos/vendas/melhor-envio.ts')
     const anterior={...env}
     try {
-      Object.assign(env,{melhorEnvioAtivo:true,melhorEnvioCepOrigem:'36305146'})
+      Object.assign(env,{melhorEnvioAtivo:true,melhorEnvioCepOrigem:'36307304'})
       const id=await criarProduto('acessorios')
       await pedir('PUT',`/produtos/${id}/logistica`,embalagem)
       mock.method(melhorEnvio,'consultar',async()=>{

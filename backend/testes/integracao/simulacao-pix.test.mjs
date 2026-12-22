@@ -83,7 +83,7 @@ describe('Simulação de Pix da demonstração (Lote 13) — PostgreSQL real e g
     const venda = await fetch(`${api}/vendas`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: origem, Cookie: `sid=${dono.token}`, 'Idempotency-Key': randomUUID() },
-      body: JSON.stringify({ itens: [{ produtoId: p, quantidade: 1 }], retirada: true, unidadeRetirada: 'matosinhos', totalEsperado: 1000 }),
+      body: JSON.stringify({ itens: [{ produtoId: p, quantidade: 1 }], retirada: true, unidadeRetirada: 'centro', totalEsperado: 1000 }),
     }).then((r) => r.json())
     const pix = await fetch(`${api}/vendas/${venda.id}/pagamentos`, { method: 'POST', headers: { Origin: origem, Cookie: `sid=${dono.token}` } }).then((r) => r.json())
     return { vendaId: venda.id, pagamentoId: pix.pagamentoId, dono }

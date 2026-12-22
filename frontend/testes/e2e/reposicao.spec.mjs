@@ -21,7 +21,7 @@ for (const largura of [320, 390, 1440]) {
       const link = modal.getByRole('link', { name: 'Consultar no WhatsApp', exact: true })
       const destino = new URL(await link.getAttribute('href'))
       expect(destino.origin).toBe('https://wa.me')
-      expect(destino.pathname).toBe('/5532998660951')
+      expect(destino.pathname).toBe('/5532999562359')
       expect(destino.searchParams.get('text')).toContain(`Acessório API sem ficha (código ${sistema.ids.semFicha})`)
       expect(await link.getAttribute('target')).toBe('_blank')
       expect(await link.getAttribute('rel')).toContain('noopener')

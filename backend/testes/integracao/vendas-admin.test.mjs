@@ -139,7 +139,7 @@ describe('Cancelamento e admin de vendas (Lote 12) — PostgreSQL real, gateway 
     const quem = dono ?? await conta()
     const itens = itensPreparados ?? [{ produtoId: await produto(10), quantidade: 2 }]
     const p = itens[0].produtoId
-    let destino = { retirada: true, unidadeRetirada: 'matosinhos' }, cep = null
+    let destino = { retirada: true, unidadeRetirada: 'centro' }, cep = null
     if (entrega !== 'retirada') {
       cep = entrega === 'propria' ? '36300000' : '30100000'
       const enderecoId = (await c.query(`INSERT INTO enderecos_cliente (cliente_id, apelido, cep, logradouro, numero, bairro, cidade, uf)
@@ -147,7 +147,7 @@ describe('Cancelamento e admin de vendas (Lote 12) — PostgreSQL real, gateway 
       destino = { enderecoId }
     }
     limites.limiteFrete.resetKey('127.0.0.1')
-    const cotacao = await pedir('/frete/calcular', null, { metodo: 'POST', body: { itens, ...(cep ? { cep } : { retirada: true, unidadeRetirada: 'matosinhos' }) } })
+    const cotacao = await pedir('/frete/calcular', null, { metodo: 'POST', body: { itens, ...(cep ? { cep } : { retirada: true, unidadeRetirada: 'centro' }) } })
     assert.equal(cotacao.status, 200, cotacao.texto)
     const r = await fetch(`${api}/vendas`, {
       method: 'POST',
@@ -523,7 +523,7 @@ describe('Cancelamento e admin de vendas (Lote 12) — PostgreSQL real, gateway 
     assert.match(emailsDa(correios.vendaId)[1].texto, /BR123456789BR/)
     assert.deepEqual(emailsDa(retirada.vendaId).map((e) => e.assunto.split(' — ')[0]),
       ['Pagamento confirmado', 'Seu pedido está pronto para retirada', 'Pedido entregue'])
-    assert.ok(emailsDa(retirada.vendaId)[1].texto.includes('Retire na Aquarilândia Matosinhos (Avenida Josué de Queiroz, 518 – São João del-Rei/MG)'))
+    assert.ok(emailsDa(retirada.vendaId)[1].texto.includes('Retire na Aquarilândia Centro (Rua Antônio Rocha, 27 – Centro – São João del-Rei/MG)'))
   })
 
   it('13. #41 erros: rastreio faltando, fora do formato, em propria; pronta_retirada em correios; status fora da lista; pular etapas', async () => {

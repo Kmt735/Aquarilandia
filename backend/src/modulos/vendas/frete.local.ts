@@ -69,7 +69,7 @@ export function calcularEntregaLocal(destino: { municipioIbge?: string; bairroCe
     throw new AppError('O bairro informado não corresponde ao bairro do CEP. Confira o endereço antes de continuar.', 422, { bairro: 'Confira o bairro e o CEP do endereço.' })
   }
   const bairro = tabela.get(doCep || informado)
-  if (!bairro) throw new AppError('Não há tarifa cadastrada para este bairro ou localidade. Consulte a loja ou escolha retirada em Matosinhos.', 422, { bairro: 'Informe um bairro atendido no endereço de entrega.' })
+  if (!bairro) throw new AppError('Não há tarifa cadastrada para este bairro ou localidade. Consulte a loja ou escolha retirada no Centro.', 422, { bairro: 'Informe um bairro atendido no endereço de entrega.' })
   return {
     frete: bairro.valor, prazoDias: 2, tipoEntrega: 'propria',
     servicoFrete: { id: 'entrega-local', nome: `Entrega própria — ${bairro.nome}`, transportadora: 'Aquarilândia', rastreioCorreios: false },

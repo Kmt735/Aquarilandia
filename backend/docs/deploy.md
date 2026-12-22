@@ -483,12 +483,12 @@ No `.env.producao`, cadastrar sem imprimir o arquivo ou incluir o token no Git:
 ```dotenv
 MELHOR_ENVIO_ATIVO=false
 MELHOR_ENVIO_TOKEN="TOKEN_PRIVADO_DA_CONTA"
-MELHOR_ENVIO_CEP_ORIGEM=36305146
+MELHOR_ENVIO_CEP_ORIGEM=36307304
 MELHOR_ENVIO_EMAIL_CONTATO=contato-tecnico@example.com
 MELHOR_ENVIO_AMBIENTE=producao
 ```
 
-Origem confirmada: Matosinhos, Av. Josué de Queiroz, 518. Usar o contato técnico autorizado.
+Origem atual: Centro, Rua Antônio Rocha, 27, CEP 36307-304. Usar o contato técnico autorizado.
 O exemplo acima é ilustrativo: substituir token e contato no servidor. Manter permissão 600.
 Somente trocar a flag para `true` quando os dados estiverem completos. Depois de alterar o
 ambiente, recriar a app (um simples restart não atualiza as variáveis):

@@ -57,7 +57,7 @@ function NovoPagamento() {
     return () => { ativo = false; clearTimeout(timer) }
   }, [pedido?.id, navigate])
 
-  if (!entrega?.tipo || (entrega.tipo === 'retirada' && !['centro','matosinhos'].includes(entrega.unidadeRetirada)) || (entrega.tipo !== 'retirada' && !entrega.cep)) return <Navigate to={urlEtapaCheckout('entrega')} replace />
+  if (!entrega?.tipo || (entrega.tipo === 'retirada' && !['centro'].includes(entrega.unidadeRetirada)) || (entrega.tipo !== 'retirada' && !entrega.cep)) return <Navigate to={urlEtapaCheckout('entrega')} replace />
 
   const pagar = async () => {
     if (!cotacao || enviando) return

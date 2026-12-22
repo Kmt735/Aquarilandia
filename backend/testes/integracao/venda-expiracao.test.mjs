@@ -65,7 +65,7 @@ describe('Expiração de vendas (#32) — PostgreSQL real', { skip: !url && 'Def
     const r = await fetch(`${api}/vendas`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: origem, Cookie: `sid=${quem.token}`, 'Idempotency-Key': randomUUID() },
-      body: JSON.stringify({ itens, retirada: true, unidadeRetirada: 'matosinhos', totalEsperado }),
+      body: JSON.stringify({ itens, retirada: true, unidadeRetirada: 'centro', totalEsperado }),
     })
     const corpo = await r.json()
     assert.equal(r.status, 201, JSON.stringify(corpo))

@@ -140,7 +140,7 @@ describe('Pagamento Pix (Lote 11) — PostgreSQL real e gateway falso', { skip: 
     const r = await fetch(`${api}/vendas`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Origin: origem, Cookie: `sid=${dono.token}`, 'Idempotency-Key': randomUUID() },
-      body: JSON.stringify({ itens: [{ produtoId: p, quantidade }], retirada: true, unidadeRetirada: 'matosinhos', totalEsperado: 1000 * quantidade }),
+      body: JSON.stringify({ itens: [{ produtoId: p, quantidade }], retirada: true, unidadeRetirada: 'centro', totalEsperado: 1000 * quantidade }),
     })
     const corpo = await r.json()
     assert.equal(r.status, 201, JSON.stringify(corpo))
