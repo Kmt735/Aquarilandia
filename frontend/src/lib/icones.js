@@ -30,6 +30,8 @@ export const iconeCategoria = {
   Iluminação: Lightbulb,
   Termostatos: ThermometerSun,
   Rações: Wheat,
+  Tratamento: FlaskConical,
+  Testes: FlaskConical,
   Condicionadores: FlaskConical,
   'Condicionadores e medicamentos': FlaskConical,
   Substratos: Mountain,

@@ -91,15 +91,19 @@ function FormularioItem({ item, categorias }) {
     marca: item?.marca ?? '',
     descricao: item?.descricao ?? '',
     preco: item ? mascararPreco(item.preco) : '',
+    estoqueInicial: '0',
     ...valoresIniciaisFicha(),
     ...(item ? preencherFicha(item.categoria, item.ficha?.dados) : {}),
   }))
 
-  const regrasCampos = { nome: regras.obrigatorio, preco: regraPreco, ...regrasFicha(slug) }
+  const regrasCampos = { nome: regras.obrigatorio, preco: regraPreco, ...(!editando ? {
+    estoqueInicial: (v) => v === '' || (/^\d+$/.test(v) && Number(v) <= 2147483647)
+      ? null : 'Informe uma quantidade inteira entre 0 e 2147483647.',
+  } : {}), ...regrasFicha(slug) }
   const { campo, alterar, erros, enviar, enviando, erroGeral, formRef } = useFormulario(inicial, regrasCampos)
 
   // Erros do servidor para campos que não existem na tela são mostrados em lista
-  const visiveis = new Set(['nome', 'marca', 'descricao', 'preco', ...fichaCampos.map((c) => nomeCampo(slug, c.nome))])
+  const visiveis = new Set(['nome', 'marca', 'descricao', 'preco', 'estoqueInicial', ...fichaCampos.map((c) => nomeCampo(slug, c.nome))])
   const outrosErros = Object.entries(erros).filter(([nome]) => !visiveis.has(nome))
 
   const salvar = enviar(async (v) => {
@@ -120,7 +124,7 @@ function FormularioItem({ item, categorias }) {
         await editarItem(item.id, { ...basicos, ...(ficha && { ficha: { dados: ficha.dados } }) })
         toast(`“${dados.nome}” foi atualizado.`, { tipo: 'sucesso' })
       } else {
-        const criado = await criarItem({ ...dados, categoriaId: categoria.id })
+        const criado = await criarItem({ ...dados, categoriaId: categoria.id, estoqueInicial: Number(v.estoqueInicial || 0) })
         if (arquivoFoto) {
           try {
             await atualizarImagemProduto(criado.id, arquivoFoto)
@@ -154,12 +158,6 @@ function FormularioItem({ item, categorias }) {
         Voltar para a lista
       </Link>
       <h2 className="mb-6 text-h3">{editando ? `Editar: ${item.nome}` : 'Novo item'}</h2>
-
-      {!editando && (
-        <Aviso tipo="info" className="mb-5">
-          O produto será cadastrado com estoque zero. Depois de salvar, abra <strong>Estoque</strong>, encontre o produto e clique em <strong>Dar entrada</strong> para registrar as unidades disponíveis.
-        </Aviso>
-      )}
 
       <form ref={formRef} noValidate onSubmit={salvar} className="rounded-card border border-border-strong bg-surface p-6 desk:p-8">
         {erroGeral && (
@@ -213,6 +211,18 @@ function FormularioItem({ item, categorias }) {
         <FormField id="item-descricao" label="Descrição" erro={erros.descricao}>
           <Textarea rows={3} {...campo('descricao')} />
         </FormField>
+
+        {!editando ? (
+          <FormField id="item-estoque-inicial" label="Estoque inicial" erro={erros.estoqueInicial}
+            ajuda="Quantidade disponível para venda. Pode deixar zero e dar entrada depois pela área de estoque.">
+            <Input type="number" inputMode="numeric" min="0" max="2147483647" step="1" {...campo('estoqueInicial')} />
+          </FormField>
+        ) : (
+          <p className="mb-4 text-pequeno text-text-muted">
+            Para adicionar unidades ou corrigir a quantidade, abra{' '}
+            <Link className="font-semibold text-primary-text underline" to={`${ROTAS.adminEstoque}?busca=${encodeURIComponent(item.nome)}`}>Estoque deste produto</Link>.
+          </p>
+        )}
 
         {!editando && <FormField id="item-foto" label="Arquivo da foto" ajuda="Opcional. Escolha uma imagem JPEG, PNG ou WebP do seu computador.">
           <Input type="file" accept="image/jpeg,image/png,image/webp" disabled={enviando}

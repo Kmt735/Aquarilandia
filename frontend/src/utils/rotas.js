@@ -1,3 +1,5 @@
+import { categoriaNaUrl } from './categorias.js'
+
 export const ROTAS = {
   admin: '/admin',
   adminPedidos: '/admin/pedidos',
@@ -34,7 +36,7 @@ export const ROTAS = {
 
 export function urlLoja({ categoria, disponibilidade } = {}) {
   const params = new URLSearchParams()
-  if (categoria) params.set('categoria', categoria)
+  if (categoria) params.set('categoria', categoriaNaUrl(categoria))
   if (disponibilidade) params.set('disponibilidade', disponibilidade)
   const query = params.toString()
   return query ? `${ROTAS.loja}?${query}` : ROTAS.loja

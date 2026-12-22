@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto'
 import type { ProdutoVenda } from '../../types/index.js'
+import { estoqueService } from '../estoque/estoque.service.js'
 import { AppError } from '../../utils/AppError.js'
 import { comTransacao, type Queryable } from '../../utils/transacao.js'
 import { ehTipoFicha } from './ficha.definicoes.js'
@@ -58,6 +60,11 @@ export const produtoService = {
         const atual = await produtoRepository.buscarPorId(id, client)
         if (!atual) throw new AppError('Produto não encontrado', 404)
         const dados = validarProdutoAtualizado(atual, edicao)
+        if (dados.ficha?.tipo === 'condicionadores' && dados.ficha.dados.tipo === 'teste_agua') {
+          throw new AppError('Dados inválidos', 400, {
+            'ficha.dados.tipo': 'Cadastre este produto na categoria Testes, sem ficha de tratamento.',
+          })
+        }
         await produtoRepository.atualizar(id, dados, Object.keys(edicao), client)
         if (edicao.ficha && dados.ficha) {
           if (atual.ficha) await fichaRepository.atualizar(id, dados.ficha, Object.keys(edicao.ficha.dados), client)
@@ -72,8 +79,16 @@ export const produtoService = {
     }
   },
 
-  async criar(body: unknown): Promise<DetalheProduto> {
-    const dados = validarNovoProduto(body)
+  async criar(body: unknown, autorId?: number): Promise<DetalheProduto> {
+    const { estoqueInicial = 0, ...dados } = validarNovoProduto(body)
+    if (estoqueInicial > 0 && (!Number.isSafeInteger(autorId) || autorId! < 1)) {
+      throw new AppError('Administrador não identificado para registrar o estoque inicial.', 403)
+    }
+    if (dados.ficha?.tipo === 'condicionadores' && dados.ficha.dados.tipo === 'teste_agua') {
+      throw new AppError('Dados inválidos', 400, {
+        'ficha.dados.tipo': 'Cadastre este produto na categoria Testes, sem ficha de tratamento.',
+      })
+    }
     try {
       return await comTransacao(async (client) => {
         const categoria = await produtoRepository.buscarCategoriaParaCadastro(dados.categoriaId, client)
@@ -87,6 +102,13 @@ export const produtoService = {
         }
         const id = await produtoRepository.inserir(dados, client)
         if (dados.ficha) await fichaRepository.inserir(id, dados.ficha, client)
+        if (estoqueInicial > 0) {
+          // Produto, ficha, saldo e histórico confirmam juntos ou são todos revertidos.
+          await estoqueService.registrarMovimentacao(autorId!, {
+            produtoId: id, tipo: 'entrada', quantidade: estoqueInicial,
+            motivo: 'Estoque inicial no cadastro do produto.',
+          }, randomUUID(), {}, client)
+        }
         const produto = await produtoRepository.buscarPorId(id, client)
         if (!produto) throw new Error('Produto criado não encontrado na própria transação.')
         return produto

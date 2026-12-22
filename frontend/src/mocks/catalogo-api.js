@@ -8,12 +8,13 @@
 //   TODO(API): `estoque` (quantidade) — a API só expõe `emEstoque`.
 //   TODO(API): `ficha.dados.incompativelCom` (IDs de espécies incompatíveis) — não existe no banco.
 import { ErroApi, simularRede } from '../services/http.js'
+import { categoriaNaApi } from '../utils/categorias.js'
 
 const CATEGORIAS = [
   ['Peixes', 'peixes'], ['Aquários', 'aquarios'], ['Filtros', 'filtros'], ['Bombas', 'bombas'],
   ['Iluminação', 'iluminacao'], ['Termostatos', 'termostatos'], ['Rações', 'racoes'],
-  ['Condicionadores e medicamentos', 'condicionadores'], ['Substratos', 'substratos'], ['Plantas', 'plantas'],
-  ['Decorações', 'decoracoes'], ['Acessórios', 'acessorios'],
+  ['Tratamento', 'condicionadores'], ['Substratos', 'substratos'], ['Plantas', 'plantas'],
+  ['Decorações', 'decoracoes'], ['Acessórios', 'acessorios'], ['Testes', 'testes'],
 ].map(([nome, slug], i) => ({ id: i + 1, nome, slug }))
 
 const idCategoria = (slug) => CATEGORIAS.find((c) => c.slug === slug).id
@@ -115,7 +116,7 @@ function filtrar(itens, parametros) {
     const termo = normalizar(parametros.busca)
     lista = lista.filter((p) => normalizar(`${p.nome} ${p.descricao ?? ''}`).includes(termo))
   }
-  if (parametros.categoria) lista = lista.filter((p) => p.categoria === parametros.categoria)
+  if (parametros.categoria) lista = lista.filter((p) => p.categoria === categoriaNaApi(parametros.categoria))
   if (parametros.preco_min != null) lista = lista.filter((p) => p.preco >= Number(parametros.preco_min))
   if (parametros.preco_max != null) lista = lista.filter((p) => p.preco <= Number(parametros.preco_max))
   if (parametros.em_estoque) lista = lista.filter((p) => String(p.emEstoque) === parametros.em_estoque)
@@ -168,7 +169,7 @@ export const adminMock = {
     const novo = {
       id: proximoId++, categoriaId: categoria.id, categoria: categoria.slug, nome: dados.nome,
       descricao: dados.descricao ?? null, marca: dados.marca ?? null, preco: dados.preco,
-      imagemUrl: dados.imagemUrl ?? null, emEstoque: false, estoque: 0, ativo: true, ficha: dados.ficha ?? null,
+      imagemUrl: dados.imagemUrl ?? null, emEstoque: (dados.estoqueInicial ?? 0) > 0, estoque: dados.estoqueInicial ?? 0, ativo: true, ficha: dados.ficha ?? null,
     }
     BASE.push(novo)
     return structuredClone(novo)

@@ -26,6 +26,9 @@ function validarDados(body: unknown, parcial: boolean): AtualizacaoCategoria {
       erros.slug = 'Informe um slug de 1 a 80 caracteres, em minúsculas e separado por hífens.'
     } else {
       resultado.slug = dados.slug.trim()
+      if (resultado.slug === 'tratamento') {
+        erros.slug = 'Este identificador é reservado ao endereço público da categoria Tratamento.'
+      }
     }
   }
   if (parcial && !Object.hasOwn(dados, 'nome') && !Object.hasOwn(dados, 'slug')) {

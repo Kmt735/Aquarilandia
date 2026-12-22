@@ -1,6 +1,6 @@
 # Operar a loja
 
-Referência atual em 16/12/2026. Site: https://aquarilandia.com.br.
+Referência atual em 22/12/2026. Site: https://aquarilandia.com.br.
 Este guia é para a dona/equipe; manutenção do servidor fica com o responsável técnico.
 
 ## Acesso
@@ -12,11 +12,26 @@ caixa postal. Se perder o acesso, procure o responsável técnico; não comparti
 ## Catálogo e estoque
 
 1. Cadastre nome, categoria, preço, descrição, foto e ficha técnica, quando exigida.
-2. Registre as entradas de estoque no painel de estoque. Editar preço/ficha não altera o saldo.
+   Informe em **Estoque inicial** quantas unidades estão disponíveis. Pode deixar zero e
+   registrar a entrada depois; quantidades positivas geram uma entrada no histórico junto com o cadastro.
+2. Para novas entradas ou correções, use o painel de estoque. Na edição do produto,
+   **Estoque deste produto** abre esse painel com a busca preenchida. Editar preço/ficha não altera o saldo.
 3. Para envio nacional, abra a edição do produto e preencha **Embalagem e envio** com
    peso em gramas, dimensões em centímetros e prazo de preparação. Use dados reais da unidade
    pronta para transporte e habilite envio convencional somente quando adequado ao produto.
 4. Confira o item na loja e simule a entrega antes de divulgar. Desative os produtos de teste.
+
+**Testes:** cadastre testes de pH, amônia, nitrito e outros parâmetros nesta categoria.
+Informe na descrição o parâmetro medido, a apresentação e as informações do fabricante.
+Essa categoria não exige ficha técnica especializada.
+
+**Tratamento:** reúne condicionadores, medicamentos, acidificantes e alcalinizantes.
+O endereço público dessa categoria é `/loja?categoria=tratamento`.
+Escolha o tipo de tratamento e preencha a ficha do produto. Os produtos já vinculados
+à antiga categoria “Condicionadores e medicamentos” permanecem com seus códigos,
+preços, estoque e fichas. A migração 40 move para Testes os produtos cuja ficha antiga
+identificava explicitamente `teste_agua`, inclusive os inativos. A ficha antiga permanece
+armazenada para preservação dos dados. A alteração não classifica produtos pelo nome.
 
 O carrinho não reserva unidades. O pedido reserva/baixa o estoque ao ser criado;
 cancelamento ou expiração devolve as unidades conforme as regras do sistema.

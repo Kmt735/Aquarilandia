@@ -47,6 +47,18 @@ O bootstrap de volume vazio executa todos os arquivos de `db/init/`, incluindo a
 atuais. Para uma base existente, identifique as migrações necessárias antes de alterar o banco;
 não use reset como atualização. Nunca substitua um `.env` existente pelo modelo.
 
+Para a separação em **Testes** e **Tratamento** num banco local já existente, faça
+um backup e aplique a migração 39. De dentro de `backend/`, com o banco local ativo:
+
+```bash
+docker compose exec -T db sh -c 'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < db/init/39_categorias_testes_tratamento.sql
+docker compose exec -T db sh -c 'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < db/init/40_reclassificar_testes_agua.sql
+```
+
+Reinicie o backend se ele não estiver em modo de observação e recarregue o navegador
+para consultar novamente as categorias. Esse comando é do ambiente local; a atualização
+da VPS segue o [roteiro de manutenção](docs/operacao/manutencao.md).
+
 Em outro terminal:
 
 ```bash

@@ -21,6 +21,8 @@ Mudança comercial deve ser confirmada com a dona e refletida no código e na do
 
 ## Referências técnicas e implantação inicial
 
+- [Revisão das categorias Testes e Tratamento](revisao-categorias.md): URLs públicas, compatibilidade e classificação dos produtos.
+
 - [API e convenções do backend](../backend/api.md): contém contratos por endpoint e trechos
   de planejamento. Considere o contexto/data de cada seção; não é um roteiro de comandos da VPS.
 - [Transição de segurança de dezembro](../backend/docs/entrega-seguranca.md): migração 38,

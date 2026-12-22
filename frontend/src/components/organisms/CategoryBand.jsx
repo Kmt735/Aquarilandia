@@ -12,7 +12,7 @@ import Skeleton from '../atoms/Skeleton'
 import { descricaoCategoria } from '../../data/glossario'
 import { ROTAS, urlCategoria } from '../../utils/rotas'
 
-// Blocos grandes, nesta ordem; o resto vira bloco compacto. As categorias vêm da API.
+// Destaques mantêm o tamanho dos blocos; a ordem alfabética vem do serviço de catálogo.
 const DESTAQUES = ['Peixes', 'Aquários', 'Plantas', 'Filtros']
 
 // Espaço de cada bloco na grade em bento (a partir de `md`)
@@ -27,13 +27,13 @@ const RAIAS_PEIXES = [
   { top: 6, de: 0, ate: 100, celular: true },
 ]
 
-// Todas as categorias da loja em hierarquia: 4 grandes e 8 compactas (itens 8, 23, 39).
-// No celular, mostra as 4 grandes e recolhe o resto (item 19 · menos rolagem).
+// Todas as categorias da loja em hierarquia: destaques grandes e demais categorias compactas.
+// No celular, mostra as 4 primeiras em ordem alfabética e recolhe o resto.
 export default function CategoryBand() {
   const consultaCategorias = useCategorias()
   const categoriasMenu = consultaCategorias.erro || consultaCategorias.carregando ? [] : (consultaCategorias.dados ?? [])
   const [todas, setTodas] = useState(false)
-  const ordem = [...DESTAQUES.map((nome) => categoriasMenu.find((c) => c.nome === nome)).filter(Boolean), ...categoriasMenu.filter((c) => !DESTAQUES.includes(c.nome))]
+  const ordem = categoriasMenu
 
   return (
     <section aria-labelledby="titulo-categorias" className="bg-surface-tint">
@@ -59,10 +59,10 @@ export default function CategoryBand() {
           )}
           {ordem.length > 0 && (
             <ul id="lista-categorias" className={GRADE}>
-              {ordem.map((c) => {
+              {ordem.map((c, indice) => {
                 const destaque = DESTAQUES.includes(c.nome)
                 return (
-                  <li key={c.nome} className={`${LUGAR[c.nome] ?? ''} ${!destaque && !todas ? 'max-sm:hidden' : ''}`}>
+                  <li key={c.nome} className={`${LUGAR[c.nome] ?? ''} ${indice >= 4 && !todas ? 'max-sm:hidden' : ''}`}>
                     <CategoryCard icone={iconeCategoria[c.nome] ?? iconeCategoria.Peixes} rotulo={c.nome} descricao={descricaoCategoria[c.nome]} to={urlCategoria(c)} destaque={destaque} grande={c.nome === 'Peixes'} />
                   </li>
                 )

@@ -4,6 +4,7 @@ import { lerCategoria, lerEnvelope, normalizarProduto } from './catalogo-mapeame
 import { ErroApi } from './http.js'
 import { faixasPreco } from '../data/categorias.js'
 import { ordenarItens } from '../utils/catalogo.js'
+import { categoriaNaApi } from '../utils/categorias.js'
 
 const ORDENS = { padrao: 'nome', 'a-z': 'nome', 'menor-preco': 'preco', 'maior-preco': '-preco', 'z-a': 'nome' }
 const inteiro = (valor, padrao, maximo) => {
@@ -52,6 +53,7 @@ export function criarCatalogo(consultar = consultarApi) {
   }
   async function listarCategorias(opcoes) {
     return (await todasPaginas('/categorias', {}, opcoes)).map(lerCategoria)
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }))
   }
   async function listar(filtros = {}, peixes = false, { signal, categorias: categoriasProntas } = {}) {
     signal?.throwIfAborted()
@@ -74,7 +76,8 @@ export function criarCatalogo(consultar = consultarApi) {
       parametros.dificuldade = escolher(filtros.dificuldade, ['iniciante', 'intermediario', 'avancado'])
       if (disponibilidade) parametros.em_estoque = String(['in', 'disponivel'].includes(disponibilidade))
     } else {
-      const categoria = categorias.find((c) => c.slug === filtros.categoria || c.nome === filtros.categoria)
+      const filtroCategoria = categoriaNaApi(filtros.categoria)
+      const categoria = categorias.find((c) => c.slug === filtroCategoria || c.nome === filtros.categoria)
       if (filtros.categoria && !categoria) throw new ErroApi('Categoria não encontrada.', {}, 404)
       parametros.categoria = categoria?.slug
       parametros.preco_min = minimo

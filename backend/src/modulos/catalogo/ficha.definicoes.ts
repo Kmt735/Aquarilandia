@@ -83,7 +83,7 @@ export const definicoesFicha = {
     indicadaPara: { coluna: 'indicada_para', tipo: 'texto', opcional: true },
   },
   condicionadores: {
-    tipo: { coluna: 'tipo', tipo: 'enum', valores: ['condicionador', 'medicamento', 'bacterias', 'suplemento', 'teste_agua'] },
+    tipo: { coluna: 'tipo', tipo: 'enum', valores: ['condicionador', 'medicamento', 'bacterias', 'suplemento', 'teste_agua', 'acidificante', 'alcalinizante'] },
     volumeMl: inteiro('volume_ml', true), dosagem: { coluna: 'dosagem', tipo: 'texto', opcional: true },
     principioAtivo: { coluna: 'principio_ativo', tipo: 'texto', opcional: true },
     tipoAgua: { coluna: 'tipo_agua', tipo: 'enum', valores: tiposAgua },

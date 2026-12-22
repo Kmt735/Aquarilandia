@@ -39,6 +39,16 @@ Nunca envie conteúdo de `.env.producao`, tokens ou logs com dados de clientes a
 
 ## Migrações, quando o lote incluir mudanças no banco
 
+A separação em Testes e Tratamento inclui a migração `39_categorias_testes_tratamento.sql`.
+Aplique-a antes de subir a nova app: ela renomeia a categoria existente, adiciona Testes
+e permite acidificante/alcalinizante na ficha. Preserva IDs, produtos e fichas anteriores.
+O slug interno `condicionadores` continua válido para preservar links e o contrato da API.
+Na loja, os links são gerados com `categoria=tratamento`; endereços antigos são
+normalizados pelo frontend sem perder os outros filtros ou criar passos extras no histórico.
+A migração `40_reclassificar_testes_agua.sql` corrige a classificação dos testes antigos
+identificados pelo tipo de ficha, mantendo códigos, preços, estoque e referências de pedidos.
+O runner aplica ambas na ordem. Não pula a 40 num banco que já recebeu a 39.
+
 Na instalação que já tem o registro/checksum de migrações e o usuário restrito preparados:
 
 ```bash

@@ -8,7 +8,7 @@ function ehObjeto(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === 'object' && valor !== null && !Array.isArray(valor)
 }
 
-export function validarNovoProduto(body: unknown): NovoProduto {
+export function validarNovoProduto(body: unknown): NovoProduto & { estoqueInicial?: number } {
   const erros: Record<string, string> = Object.create(null)
   if (!ehObjeto(body)) throw new AppError('Dados inválidos', 400, { body: 'Envie um objeto de produto.' })
   function camposPermitidos(dados: Record<string, unknown>, campos: string[], prefixo = ''): void {
@@ -50,15 +50,17 @@ export function validarNovoProduto(body: unknown): NovoProduto {
     }
   }
 
-  camposPermitidos(body, ['categoriaId', 'nome', 'descricao', 'marca', 'preco', 'estoque', 'ficha'])
+  camposPermitidos(body, ['categoriaId', 'nome', 'descricao', 'marca', 'preco', 'estoque', 'estoqueInicial', 'ficha'])
   const categoriaId = numero(body.categoriaId, 'categoriaId', 1, 2147483647, 0)
   const nome = texto(body.nome, 'nome', 150)
   const descricao = texto(body.descricao, 'descricao', undefined, true)
   const marca = texto(body.marca, 'marca', 80, true)
   const preco = numero(body.preco, 'preco', 0, 2147483647, 0)
   if (Object.hasOwn(body, 'estoque') && body.estoque !== 0) {
-    erros.estoque = 'O estoque inicial deve ser zero. Entradas futuras exigem uma movimentação rastreável.'
+    erros.estoque = 'Use estoqueInicial para informar a quantidade no cadastro. O campo estoque aceita apenas zero.'
   }
+  const estoqueInicial = Object.hasOwn(body, 'estoqueInicial')
+    ? numero(body.estoqueInicial, 'estoqueInicial', 0, 2147483647, 0) : undefined
 
   let ficha: FichaTecnica | null = null
   if (body.ficha !== undefined && body.ficha !== null) {
@@ -89,5 +91,5 @@ export function validarNovoProduto(body: unknown): NovoProduto {
     }
   }
   if (Object.keys(erros).length) throw new AppError('Dados inválidos', 400, erros)
-  return { categoriaId, nome: nome!, descricao, marca, preco, ficha }
+  return { categoriaId, nome: nome!, descricao, marca, preco, ficha, ...(estoqueInicial === undefined ? {} : { estoqueInicial }) }
 }

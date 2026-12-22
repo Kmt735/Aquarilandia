@@ -95,7 +95,7 @@ export default function LojaPage() {
             onSelecionar={(v) => aplicar({ agua: v })}
           />
           <p className="mt-2 text-legenda text-text-muted">
-            Vale para peixes, aquários, rações, condicionadores e decorações. Água salobra: só peixes.
+            Vale para peixes, aquários, rações, tratamentos e decorações. Água salobra: só peixes.
           </p>
         </SecaoFiltro>
       )}
@@ -139,7 +139,7 @@ export default function LojaPage() {
         carregando={carregando}
         unidade={{ singular: 'produto', plural: 'produtos' }}
       >
-        <GradeItens itens={itens} carregando={carregando} erro={erro} onRecarregar={recarregar} onLimpar={limpar} dica={dica} assuntoWhatsApp={f.busca || f.categoria || 'um produto'} />
+        <GradeItens itens={itens} carregando={carregando} erro={erro} onRecarregar={recarregar} onLimpar={limpar} dica={dica} assuntoWhatsApp={f.busca || categoriaNome || 'um produto'} />
         <Paginacao pagina={pagina} totalPaginas={totalPaginas} onMudar={(n) => aplicar({ pagina: String(n) })} />
       </CatalogoLayout>
     </PageTemplate>

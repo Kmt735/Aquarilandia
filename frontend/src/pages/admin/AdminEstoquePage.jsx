@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { ROTAS } from '../../utils/rotas'
 import Button from '../../components/atoms/Button'
@@ -13,7 +13,8 @@ import { formatarDataHora } from '../../utils/format'
 
 const tipos = { entrada: 'Entrada', saida: 'Saída', ajuste_positivo: 'Ajuste positivo', ajuste_negativo: 'Ajuste negativo' }
 export default function AdminEstoquePage() {
-  const [busca, setBusca] = useState(''), [pagina, setPagina] = useState(1), [entrada, setEntrada] = useState(null)
+  const [params] = useSearchParams()
+  const [busca, setBusca] = useState(() => params.get('busca') ?? ''), [pagina, setPagina] = useState(1), [entrada, setEntrada] = useState(null)
   const consulta = useConsulta(() => listarEstoque({ busca, pagina, limite: 20 }), [busca, pagina])
   return <section>
     <h2 className="text-h2">Estoque</h2>

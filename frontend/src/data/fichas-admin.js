@@ -90,7 +90,11 @@ export const FICHAS = {
     t('indicadaPara', 'Indicada para'),
   ],
   condicionadores: [
-    o('tipo', 'Tipo', ['condicionador', 'medicamento', 'bacterias', 'suplemento', 'teste_agua'].map(v => [v, v]), { obrigatorio: true }),
+    o('tipo', 'Tipo de tratamento', [
+      ['condicionador', 'Condicionador'], ['medicamento', 'Medicamento'],
+      ['acidificante', 'Acidificante'], ['alcalinizante', 'Alcalinizante'],
+      ['bacterias', 'Bactérias'], ['suplemento', 'Suplemento'],
+    ], { obrigatorio: true }),
     n('volumeMl', 'Volume (mL)'),
     t('dosagem', 'Dosagem'),
     t('principioAtivo', 'Princípio ativo'),
@@ -102,7 +106,7 @@ export const FICHAS = {
     n('alturaMaxM', 'Altura máxima (m)'), n('saidas', 'Saídas'), n('potenciaW', 'Potência (W)'),
     o('voltagem', 'Voltagem', VOLTAGEM),
   ],
-  // Acessórios não possuem ficha especializada.
+  // Testes e acessórios não possuem ficha especializada; detalhes do teste vão na descrição.
 }
 
 // Cada campo do formulário tem um nome único: "<categoria>__<campo>"

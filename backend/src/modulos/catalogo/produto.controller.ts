@@ -58,10 +58,11 @@ function lerFiltros(query: Request['query'], administrativo = false): FiltrosPro
   const limite = inteiro('limite', 1, 100) ?? 20
   if (!Number.isSafeInteger((pagina - 1) * limite)) erros.pagina = 'Página fora do intervalo permitido.'
 
-  const categoria = texto('categoria', 80)
+  let categoria = texto('categoria', 80)
   if (categoria !== undefined && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(categoria)) {
     erros.categoria = 'Informe o slug da categoria, em minúsculas e separado por hífens.'
   }
+  if (categoria === 'tratamento') categoria = 'condicionadores'
   const busca = texto('busca', 150)
   const precoMin = inteiro('preco_min', 0, 2147483647)
   const precoMax = inteiro('preco_max', 0, 2147483647)
@@ -123,7 +124,7 @@ export const produtoController = {
   },
 
   async criar(req: Request, res: Response): Promise<void> {
-    res.status(201).json(await produtoService.criar(req.body))
+    res.status(201).json(await produtoService.criar(req.body, req.usuario!.id))
   },
 
   async listar(req: Request, res: Response): Promise<void> {

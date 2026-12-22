@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
+import type { PoolClient } from 'pg'
 import { AppError } from '../../utils/AppError.js'
 import { comTransacao } from '../../utils/transacao.js'
 import { estoqueRepository } from './estoque.repository.js'
@@ -23,11 +24,11 @@ export const estoqueService = {
     return historico
   },
 
-  async registrarMovimentacao(autorId: number, body: unknown, chaveRecebida: unknown, query: object): Promise<ResultadoMovimento> {
+  async registrarMovimentacao(autorId: number, body: unknown, chaveRecebida: unknown, query: object, transacao?: PoolClient): Promise<ResultadoMovimento> {
     const { dados, chave } = validarMovimento(body, chaveRecebida, query)
     // Array fechado: ordem das chaves do JSON não muda a intenção; texto é normalizado antes do hash.
     const hash = createHash('sha256').update(JSON.stringify([dados.produtoId, dados.tipo, dados.quantidade, dados.motivo])).digest('hex')
-    return comTransacao(async (tx) => {
+    const registrar = async (tx: PoolClient): Promise<ResultadoMovimento> => {
       const operacaoId = randomUUID()
       // A constraint única espera o COMMIT/ROLLBACK da requisição concorrente com a mesma chave.
       if (!await estoqueRepository.criarOperacao(operacaoId, autorId, chave, hash, tx)) {
@@ -43,6 +44,7 @@ export const estoqueService = {
       if (atual > 2147483647) throw new AppError('Limite de estoque excedido', 409, { quantidade: 'O saldo resultante excederia 2147483647 unidades.' })
       await estoqueRepository.atualizarSaldo(dados.produtoId, produto.estoque, atual, tx)
       return estoqueRepository.inserirMovimento(operacaoId, dados, produto.estoque, atual, tx)
-    })
+    }
+    return transacao ? registrar(transacao) : comTransacao(registrar)
   },
 }

@@ -6,10 +6,11 @@ export const categorias = [
   { nome: 'Termostatos', icone: '🌡️' },
   { nome: 'Rações', icone: '🍽️' },
   {
-    nome: 'Condicionadores',
+    nome: 'Tratamento',
     icone: '🧪',
-    dica: 'Produtos que neutralizam o cloro da água da torneira e deixam a água segura para os peixes.',
+    dica: 'Condicionadores, medicamentos, acidificantes e alcalinizantes para o aquário.',
   },
+  { nome: 'Testes', icone: '🧪', dica: 'Testes de pH, amônia, nitrito e outros parâmetros da água.' },
   { nome: 'Substratos', icone: '🪨' },
   { nome: 'Plantas', icone: '🌿' },
   { nome: 'Decorações', icone: '🏯' },
@@ -26,7 +27,8 @@ export const categoriasDestaque = [
   { rotulo: 'Iluminação', icone: '💡', categoria: 'Iluminação' },
   { rotulo: 'Plantas', icone: '🌿', categoria: 'Plantas' },
   { rotulo: 'Rações', icone: '🍽️', categoria: 'Rações' },
-  { rotulo: 'Condicionadores', icone: '🧪', categoria: 'Condicionadores' },
+  { rotulo: 'Tratamento', icone: '🧪', categoria: 'Tratamento' },
+  { rotulo: 'Testes', icone: '🧪', categoria: 'Testes' },
   { rotulo: 'Substratos', icone: '🪨', categoria: 'Substratos' },
   { rotulo: 'Decorações', icone: '🏯', categoria: 'Decorações' },
 ]

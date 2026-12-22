@@ -736,9 +736,14 @@ caracteres Unicode. `preco` é número inteiro de 0 a 2147483647 **centavos**, s
 `descricao` e `marca` são opcionais/nulos; marca tem até 80 caracteres. Textos são aparados nas pontas;
 vazios e caractere nulo são recusados. TEXT não recebe teto adicional além do parser JSON existente.
 
-`estoque` é opcional e aceita exclusivamente o número `0`. O INSERT fixa zero independentemente do corpo;
-qualquer outro valor retorna `400` com explicação da futura movimentação. O produto nasce ativo pelo default
-do schema, sem imagem (`imagemUrl: null`), e `emEstoque: false`. Não são aceitos `id`, `ativo`, `imagemUrl`,
+`estoqueInicial` é opcional: número inteiro entre `0` e `2147483647`, com padrão zero.
+Uma quantidade positiva registra uma entrada administrativa com motivo e autor autenticado na mesma
+transação do produto e da ficha; qualquer falha reverte o cadastro inteiro. Zero ou omissão não gera
+movimentação. Não é permitido alterar esse campo pelo PATCH: entradas e correções posteriores usam
+`POST /api/estoque/movimentacoes`. Não é necessária migração adicional além das tabelas de estoque 30/31.
+O campo legado `estoque` continua opcional e aceita exclusivamente o número `0`; outros valores retornam `400`.
+O produto nasce ativo pelo default do schema, sem imagem (`imagemUrl: null`), e `emEstoque` reflete
+o saldo inicial. Não são aceitos `id`, `ativo`, `imagemUrl`,
 `emEstoque`, datas, slug no lugar de `categoriaId` ou campos desconhecidos, inclusive dentro de ficha/dados.
 
 **Ficha por categoria:** `ficha.tipo` é o slug da categoria consultada **no banco**. Nas 11 categorias abaixo,
@@ -758,6 +763,22 @@ discriminador especializado aceitam ficha omitida/`null` e recusam fichas de out
 | `substratos` | `tipo`, `pesoKg` | `alteraPh: false` |
 | `plantas` | `nome`, `posicao`, `iluminacaoExigida`, `dificuldade` | `precisaCo2: false` |
 | `decoracoes` | `material` | `materialNatural: false`, `seguroMarinho: false` |
+
+Desde a migração 39, o nome comercial de `condicionadores` é **Tratamento**; seu ID,
+slug e discriminador de ficha permanecem iguais. `ficha.dados.tipo` também aceita
+`acidificante` e `alcalinizante`, além dos tipos anteriores. `teste_agua` permanece
+compatível para edição de registros antigos, mas novos testes usam **Testes**
+(`slug=testes`), categoria sem ficha especializada; parâmetro medido e apresentação
+podem ser informados na descrição. A migração 40 move os produtos antes identificados
+como `teste_agua` para Testes, preservando seus IDs e dados. Novos cadastros com ficha
+de tratamento e `tipo=teste_agua` retornam `400`, orientando usar a categoria Testes.
+A edição também recusa transformar um tratamento em `teste_agua`.
+
+O endereço comercial da loja usa `/loja?categoria=tratamento`. O filtro da API
+aceita `categoria=tratamento` e `categoria=condicionadores` com os mesmos resultados,
+inclusive no caminho administrativo autenticado. O DTO e o discriminador de ficha
+continuam usando `condicionadores`; são identificadores técnicos estáveis.
+O slug `tratamento` é reservado para esse endereço e não pode criar outra categoria.
 
 Os demais campos públicos de cada ficha constam na tabela de detalhe abaixo; são opcionais e normalizados
 para `null`. Campos com default não aceitam `null`. Booleanos exigem `true`/`false` JSON; números exigem tipo

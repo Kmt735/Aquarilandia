@@ -73,7 +73,7 @@ interface FichaRacao {
 }
 
 interface FichaCondicionador {
-  tipo: 'condicionador' | 'medicamento' | 'bacterias' | 'suplemento' | 'teste_agua'
+  tipo: 'condicionador' | 'medicamento' | 'bacterias' | 'suplemento' | 'teste_agua' | 'acidificante' | 'alcalinizante'
   volumeMl: number | null
   dosagem: string | null
   principioAtivo: string | null

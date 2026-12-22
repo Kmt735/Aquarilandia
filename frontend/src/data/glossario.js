@@ -10,6 +10,8 @@ export const descricaoCategoria = {
   Iluminação: 'Luz para ver os peixes e as plantas crescerem.',
   Termostatos: 'Mantêm a água na temperatura certa.',
   Rações: 'O alimento do dia a dia dos peixes.',
+  Tratamento: 'Condicionadores, medicamentos, acidificantes e alcalinizantes para o aquário.',
+  Testes: 'Testes de pH, amônia, nitrito e outros parâmetros da água.',
   Condicionadores: 'Deixam a água da torneira segura para os peixes.',
   'Condicionadores e medicamentos': 'Deixam a água da torneira segura para os peixes.',
   Substratos: 'O "chão" do aquário, onde as plantas enraízam.',
